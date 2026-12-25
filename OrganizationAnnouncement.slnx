@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="OrganizationAnnouncement.Api/OrganizationAnnouncement.Api.csproj" />
+  <Project Path="OrganizationAnnouncement.Application/OrganizationAnnouncement.Application.csproj" />
+  <Project Path="OrganizationAnnouncement.Domain/OrganizationAnnouncement.Domain.csproj" />
+  <Project Path="OrganizationAnnouncement.Infrastructure/OrganizationAnnouncement.Infrastructure.csproj" />
+</Solution>

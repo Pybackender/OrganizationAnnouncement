@@ -1,0 +1,32 @@
+# Build files
+**/bin/
+**/obj/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# User-specific files
+*.user
+*.suo
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# Application settings containing secrets
+**/appsettings.json
+**/appsettings.Development.json
+**/appsettings.Production.json
+**/secrets.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Personal notes
+hasan.todo
