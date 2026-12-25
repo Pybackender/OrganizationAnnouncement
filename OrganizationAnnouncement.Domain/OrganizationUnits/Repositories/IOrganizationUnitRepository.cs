@@ -8,7 +8,6 @@ public interface IOrganizationUnitRepository
     Task<OrganizationUnit?> GetByIdAsync(int Id);
 
     Task<List<OrganizationUnit>> GetChildrenAsync(int parentId);
-    
     Task<List<OrganizationUnit>> GetDescendantsAsync(int parentId);
 
     Task AddAsync(OrganizationUnit organizationUnit);

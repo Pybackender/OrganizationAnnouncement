@@ -23,4 +23,3 @@ public class OrganizationUnit
     public ICollection<Announcement> Announcements{get;set;} = new List<Announcement>();
 }
 
-
