@@ -1,0 +1,33 @@
+using OrganizationAnnouncement.Application.Common.Exceptions;
+using OrganizationAnnouncement.Application.OrganizationUnits.DTOs;
+using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
+
+namespace OrganizationAnnouncement.Application.OrganizationUnits.Queries.GetOrganizationUnitById;
+
+public class GetOrganizationUnitByIdQueryHandler
+{
+    private readonly IOrganizationUnitRepository _repository;
+
+    public GetOrganizationUnitByIdQueryHandler(
+        IOrganizationUnitRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<GetOrganizationUnitByIdQueryResponse> HandleAsync(
+        GetOrganizationUnitByIdQuery query)
+    {
+        var organizationUnit = await _repository.GetByIdAsync(query.Id);
+
+        if (organizationUnit == null)
+            throw new NotFoundException("Organization unit not found");
+
+        return new GetOrganizationUnitByIdQueryResponse
+        {
+            Id = organizationUnit.Id,
+            Name = organizationUnit.Name,
+            ParentId = organizationUnit.ParentId,
+            ManagerUserId = organizationUnit.ManagerUserId
+        };
+    }
+}

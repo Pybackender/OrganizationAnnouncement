@@ -1,5 +1,7 @@
+
 using Microsoft.AspNetCore.Diagnostics;
 using OrganizationAnnouncement.Application.Common.Exceptions;
+using OrganizationAnnouncement.Domain.Common.Exceptions;
 
 namespace OrganizationAnnouncement.Api.ExceptionHandling;
 
@@ -25,12 +27,23 @@ public class GlobalExceptionHandler : IExceptionHandler
             statusCode = baseException.StatusCode;
             message = baseException.Message;
         }
+        else if (exception is DomainException domainException)
+        {
+            statusCode = StatusCodes.Status409Conflict;
+            message = domainException.Message;
+
+            _logger.LogWarning(
+                domainException,
+                "Domain rule violation");
+        }
         else
         {
             statusCode = StatusCodes.Status500InternalServerError;
             message = "An unexpected error occurred.";
 
-            _logger.LogError(exception, "An unexpected error occurred");
+            _logger.LogError(
+                exception,
+                "An unexpected error occurred");
         }
 
         httpContext.Response.StatusCode = statusCode;

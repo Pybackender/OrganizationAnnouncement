@@ -59,6 +59,27 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                     b.ToTable("Announcements");
                 });
 
+            modelBuilder.Entity("OrganizationAnnouncement.Domain.Announcement.Entities.AnnouncementRead", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("AnnouncementId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "AnnouncementId");
+
+                    b.HasIndex("AnnouncementId");
+
+                    b.ToTable("AnnouncementReads");
+                });
+
             modelBuilder.Entity("OrganizationAnnouncement.Domain.OrganizationUnits.Entities.OrganizationUnit", b =>
                 {
                     b.Property<int>("Id")
@@ -112,6 +133,9 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Username")
+                        .IsUnique();
+
                     b.ToTable("Users");
                 });
 
@@ -134,6 +158,25 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("OrganizationAnnouncement.Domain.Announcement.Entities.AnnouncementRead", b =>
+                {
+                    b.HasOne("OrganizationAnnouncement.Domain.Announcement.Entities.Announcement", "Announcement")
+                        .WithMany("AnnouncementReads")
+                        .HasForeignKey("AnnouncementId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("OrganizationAnnouncement.Domain.Users.Entities.User", "User")
+                        .WithMany("AnnouncementReads")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Announcement");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("OrganizationAnnouncement.Domain.OrganizationUnits.Entities.OrganizationUnit", b =>
                 {
                     b.HasOne("OrganizationAnnouncement.Domain.Users.Entities.User", "Manager")
@@ -151,6 +194,11 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                     b.Navigation("Parent");
                 });
 
+            modelBuilder.Entity("OrganizationAnnouncement.Domain.Announcement.Entities.Announcement", b =>
+                {
+                    b.Navigation("AnnouncementReads");
+                });
+
             modelBuilder.Entity("OrganizationAnnouncement.Domain.OrganizationUnits.Entities.OrganizationUnit", b =>
                 {
                     b.Navigation("Announcements");
@@ -160,6 +208,8 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("OrganizationAnnouncement.Domain.Users.Entities.User", b =>
                 {
+                    b.Navigation("AnnouncementReads");
+
                     b.Navigation("Announcements");
 
                     b.Navigation("ManagedUnits");

@@ -1,25 +1,48 @@
-namespace OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
+using AnnouncementEntity = OrganizationAnnouncement.Domain.Announcement.Entities.Announcement;
 using OrganizationAnnouncement.Domain.Users.Entities;
-using OrganizationAnnouncement.Domain.Announcement.Entities;
+
+namespace OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
+
 public class OrganizationUnit
 {
+    private readonly List<OrganizationUnit> _children = new();
+
+    private readonly List<AnnouncementEntity> _announcements = new();
+
     public int Id { get; set; }
 
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; private set; } = string.Empty;
 
-    // Parent unit
     public int? ParentId { get; set; }
+
     public OrganizationUnit? Parent { get; set; }
 
-    // Child units
-    public ICollection<OrganizationUnit> Children { get; set; }
-        = new List<OrganizationUnit>();
+    public IReadOnlyCollection<OrganizationUnit> Children
+        => _children.AsReadOnly();
 
-    // Unit manager
     public int? ManagerUserId { get; set; }
 
     public User? Manager { get; set; }
 
-    public ICollection<Announcement> Announcements{get;set;} = new List<Announcement>();
-}
+    public IReadOnlyCollection<AnnouncementEntity> Announcements
+        => _announcements.AsReadOnly();
 
+    public OrganizationUnit()
+    {
+    }
+
+    public OrganizationUnit(
+        string name,
+        int? parentId,
+        int? managerUserId)
+    {
+        Name = name;
+        ParentId = parentId;
+        ManagerUserId = managerUserId;
+    }
+
+    public void Rename(string name)
+    {
+        Name = name;
+    }
+}

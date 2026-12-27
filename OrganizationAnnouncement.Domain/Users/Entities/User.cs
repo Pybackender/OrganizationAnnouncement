@@ -1,23 +1,43 @@
-namespace OrganizationAnnouncement.Domain.Users.Entities;
-
+using AnnouncementEntity = OrganizationAnnouncement.Domain.Announcement.Entities.Announcement;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
-using OrganizationAnnouncement.Domain.Announcement.Entities;
 using OrganizationAnnouncement.Domain.Users.Enums;
+using OrganizationAnnouncement.Domain.Announcement.Entities;
+
+namespace OrganizationAnnouncement.Domain.Users.Entities;
 
 public class User
 {
+    private readonly List<OrganizationUnit> _managedUnits = new();
+    private readonly List<AnnouncementEntity> _announcements = new();
+
     public int Id { get; set; }
 
-    public string FullName { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
+    public string FullName { get; private set; } = string.Empty;
+    public string Username { get; private set; } = string.Empty;
+    public string PasswordHash { get; private set; } = string.Empty;
 
-    public string PasswordHash { get; set; } = string.Empty;
+    public UserRole Role { get; private set; } = UserRole.User;
 
-    public UserRole Role { get; set; } = UserRole.User;
+    public IReadOnlyCollection<OrganizationUnit> ManagedUnits
+        => _managedUnits.AsReadOnly();
 
-    public ICollection<OrganizationUnit> ManagedUnits { get; set; }
-      = new List<OrganizationUnit>();
+    public IReadOnlyCollection<AnnouncementEntity> Announcements
+        => _announcements.AsReadOnly();
 
 
-    public ICollection<Announcement> Announcements{get;set;} = new List<Announcement>();
+    private readonly List<AnnouncementRead> _announcementReads = new();
+
+    public IReadOnlyCollection<AnnouncementRead> AnnouncementReads => _announcementReads.AsReadOnly();
+
+    public User()
+    {
+    }
+
+    public User(string fullName, string username, string passwordHash)
+    {
+        FullName = fullName;
+        Username = username;
+        PasswordHash = passwordHash;
+        Role = UserRole.User;
+    }
 }

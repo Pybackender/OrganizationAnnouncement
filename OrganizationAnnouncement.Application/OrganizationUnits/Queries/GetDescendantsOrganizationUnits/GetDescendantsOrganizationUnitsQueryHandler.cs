@@ -1,0 +1,31 @@
+using OrganizationAnnouncement.Application.OrganizationUnits.DTOs;
+using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
+
+namespace OrganizationAnnouncement.Application.OrganizationUnits.Queries.GetDescendantsOrganizationUnits;
+
+public class GetDescendantsOrganizationUnitsQueryHandler
+{
+    private readonly IOrganizationUnitRepository _repository;
+
+    public GetDescendantsOrganizationUnitsQueryHandler(
+        IOrganizationUnitRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task<GetDescendantsOrganizationUnitsQueryResponse> HandleAsync(
+        GetDescendantsOrganizationUnitsQuery query)
+    {
+        var organizationUnits = await _repository.GetDescendantsAsync(query.ParentId);
+
+        var response = organizationUnits.Select(unit => new OrganizationUnitDto
+        {
+            Id = unit.Id,
+            Name = unit.Name,
+            ParentId = unit.ParentId,
+            ManagerUserId = unit.ManagerUserId
+        });
+
+        return new GetDescendantsOrganizationUnitsQueryResponse(response);
+    }
+}

@@ -1,14 +1,23 @@
+using AnnouncementEntity = OrganizationAnnouncement.Domain.Announcement.Entities.Announcement;
+
 namespace OrganizationAnnouncement.Domain.Announcement.Repositories;
-using OrganizationAnnouncement.Domain.Announcement.Entities;
+
 public interface IAnnouncementRepository
 {
-    Task<List<Announcement>> GetAllAsync(string? title,bool? isPublished,int? OrganizationUnitId,DateTime? fromDate,DateTime? toDate);
+    Task<List<AnnouncementEntity>> GetAllAsync(
+    string? title,
+    bool? isPublished,
+    int? organizationUnitId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? isRead,
+    int userId);
 
-    Task<Announcement?> GetByIdAsync(int Id);
+    Task<AnnouncementEntity?> GetByIdAsync(int id);
 
-    Task AddAsync(Announcement announcement);
+    Task AddAsync(AnnouncementEntity announcement);
 
-    Task UpdateAsync(Announcement announcement);
 
-    Task DeleteAsync(int Id);
+    Task DeleteAsync(AnnouncementEntity announcement);
+
 }

@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using OrganizationAnnouncement.Domain.Announcement.Entities;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
@@ -19,43 +18,13 @@ public class AppDbContext : DbContext
 
     public DbSet<Announcement> Announcements { get; set; }
 
+    public DbSet<AnnouncementRead> AnnouncementReads { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
-        modelBuilder.Entity<OrganizationUnit>(entity =>
-        {
-            entity.HasKey(x => x.Id);
-
-            entity.Property(x => x.Name)
-                .IsRequired()
-                .HasMaxLength(150);
-
-            // Self-referencing relationship
-            entity.HasOne(x => x.Parent)
-                .WithMany(x => x.Children)
-                .HasForeignKey(x => x.ParentId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-        });
-
-        modelBuilder.Entity<OrganizationUnit>()
-        .HasOne(p => p.Manager)
-        .WithMany(p => p.ManagedUnits)
-        .HasForeignKey(p => p.ManagerUserId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-
-        modelBuilder.Entity<User>()
-        .HasMany(p => p.Announcements)
-        .WithOne(p => p.User)
-        .HasForeignKey(p => p.UserId)
-        .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<OrganizationUnit>()
-        .HasMany(p => p.Announcements)
-        .WithOne(p => p.OrganizationUnit)
-        .HasForeignKey(p => p.OrganizationUnitId)
-        .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AppDbContext).Assembly);
     }
 }
