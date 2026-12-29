@@ -1,3 +1,5 @@
+using OrganizationAnnouncement.Application.Common.Interfaces;
+using MediatR;
 using OrganizationAnnouncement.Application.Announcements.DTOs;
 using OrganizationAnnouncement.Application.Announcements.Queries;
 using OrganizationAnnouncement.Application.Common.Exceptions;
@@ -6,17 +8,27 @@ using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.Announcements.Queries.GetAllAnnouncements;
 
-public class GetAllAnnouncementsQueryHandler
+public class GetAllAnnouncementsQueryHandler : IRequestHandler<GetAllAnnouncementsQuery, GetAllAnnouncementsQueryResponse>
 {
+    private readonly ICurrentUser _currentUser;
     private readonly IAnnouncementRepository _repository;
     private readonly IOrganizationUnitRepository _organizationUnitRepository;
 
     public GetAllAnnouncementsQueryHandler(
+        ICurrentUser currentUser,
         IAnnouncementRepository repository,
         IOrganizationUnitRepository organizationUnitRepository)
     {
+        _currentUser = currentUser;
         _repository = repository;
         _organizationUnitRepository = organizationUnitRepository;
+    }
+
+    public Task<GetAllAnnouncementsQueryResponse> Handle(
+        GetAllAnnouncementsQuery query,
+        CancellationToken cancellationToken)
+    {
+        return HandleAsync(query);
     }
 
     public async Task<GetAllAnnouncementsQueryResponse> HandleAsync(
@@ -36,30 +48,43 @@ public class GetAllAnnouncementsQueryHandler
             query.FromDate,
             query.ToDate,
             query.IsRead,
-            query.UserId);
+            _currentUser.UserId);
 
-        if (query.Role == "Admin")
+        if (_currentUser.Role == "Admin")
         {
             // Admin can see all announcements.
         }
-        else if (query.Role == "Manager")
+        else if (_currentUser.Role == "Manager")
         {
             var organizationUnits =
                 await _organizationUnitRepository.GetAllAsync();
 
-            var myUnitIds = organizationUnits
-                .Where(p => p.ManagerUserId == query.UserId)
-                .Select(p => p.Id)
+            var accessibleUnitIds = new HashSet<int>();
+
+            var myUnits = organizationUnits
+                .Where(unit => unit.ManagerUserId == _currentUser.UserId)
                 .ToList();
 
+            foreach (var unit in myUnits)
+            {
+                accessibleUnitIds.Add(unit.Id);
+
+                var descendants =
+                    await _organizationUnitRepository.GetDescendantsAsync(unit.Id);
+
+                foreach (var descendant in descendants)
+                    accessibleUnitIds.Add(descendant.Id);
+            }
+
             result = result
-                .Where(p => myUnitIds.Contains(p.OrganizationUnitId))
+                .Where(announcement =>
+                    accessibleUnitIds.Contains(announcement.OrganizationUnitId))
                 .ToList();
         }
-        else if (query.Role == "User")
+        else if (_currentUser.Role == "User")
         {
             result = result
-                .Where(p => p.IsPublished)
+                .Where(announcement => announcement.IsPublished)
                 .ToList();
         }
         else
@@ -67,15 +92,16 @@ public class GetAllAnnouncementsQueryHandler
             throw new ForbiddenException("Invalid role");
         }
 
-        return new GetAllAnnouncementsQueryResponse(result.Select(p => new AnnouncementDto
-        {
-            Id = p.Id,
-            Title = p.Title,
-            Content = p.Content,
-            CreatedAt = p.CreatedAt,
-            IsPublished = p.IsPublished,
-            UserId = p.UserId,
-            OrganizationUnitId = p.OrganizationUnitId
-        }).ToList());
+        return new GetAllAnnouncementsQueryResponse(
+            result.Select(announcement => new AnnouncementDto
+            {
+                Id = announcement.Id,
+                Title = announcement.Title,
+                Content = announcement.Content,
+                CreatedAt = announcement.CreatedAt,
+                IsPublished = announcement.IsPublished,
+                UserId = announcement.UserId,
+                OrganizationUnitId = announcement.OrganizationUnitId
+            }).ToList());
     }
 }

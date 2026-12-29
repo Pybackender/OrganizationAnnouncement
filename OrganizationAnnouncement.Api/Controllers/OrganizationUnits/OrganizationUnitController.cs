@@ -1,3 +1,4 @@
+using MediatR;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -16,34 +17,18 @@ namespace OrganizationAnnouncement.Api.Controllers.OrganizationUnits;
 [Route("api/[controller]")]
 public class OrganizationUnitController : ControllerBase
 {
-    private readonly CreateOrganizationUnitCommandHandler _createHandler;
-    private readonly GetAllOrganizationUnitsQueryHandler _getAllHandler;
-    private readonly GetOrganizationUnitByIdQueryHandler _getByIdHandler;
-    private readonly GetDescendantsOrganizationUnitsQueryHandler _getDescendantsHandler;
-    private readonly GetOrganizationUnitsByManagerIdQueryHandler _getByManagerIdHandler;
-    private readonly CheckOrganizationUnitAccessQueryHandler _checkAccessHandler;
+    private readonly ISender _sender;
 
-    public OrganizationUnitController(
-        CreateOrganizationUnitCommandHandler createHandler,
-        GetAllOrganizationUnitsQueryHandler getAllHandler,
-        GetOrganizationUnitByIdQueryHandler getByIdHandler,
-        GetDescendantsOrganizationUnitsQueryHandler getDescendantsHandler,
-        GetOrganizationUnitsByManagerIdQueryHandler getByManagerIdHandler,
-        CheckOrganizationUnitAccessQueryHandler checkAccessHandler)
+    public OrganizationUnitController(ISender sender)
     {
-        _createHandler = createHandler;
-        _getAllHandler = getAllHandler;
-        _getByIdHandler = getByIdHandler;
-        _getDescendantsHandler = getDescendantsHandler;
-        _getByManagerIdHandler = getByManagerIdHandler;
-        _checkAccessHandler = checkAccessHandler;
+        _sender = sender;
     }
 
     [HttpGet]
     [Authorize]
     public async Task<IActionResult> GetAllAsync()
     {
-        var result = await _getAllHandler.HandleAsync(
+        var result = await _sender.Send(
             new GetAllOrganizationUnitsQuery());
 
         return Ok(result);
@@ -58,7 +43,7 @@ public class OrganizationUnitController : ControllerBase
             Id = id
         };
 
-        var result = await _getByIdHandler.HandleAsync(query);
+        var result = await _sender.Send(query);
 
         return Ok(result);
     }
@@ -72,7 +57,7 @@ public class OrganizationUnitController : ControllerBase
             ParentId = parentId
         };
 
-        var result = await _getDescendantsHandler.HandleAsync(query);
+        var result = await _sender.Send(query);
 
         return Ok(result);
     }
@@ -82,7 +67,7 @@ public class OrganizationUnitController : ControllerBase
     public async Task<IActionResult> CreateAsync(
         CreateOrganizationUnitRequest request)
     {
-        var result = await _createHandler.HandleAsync(request.ToCommand());
+        var result = await _sender.Send(request.ToCommand());
 
         return Ok(result);
     }
@@ -91,22 +76,12 @@ public class OrganizationUnitController : ControllerBase
     [Authorize(Roles = "Manager")]
     public async Task<IActionResult> GetByManagerIdAsync(int managerUserId)
     {
-        if (!int.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var authenticatedManagerId))
-        {
-            return Unauthorized();
-        }
-
-        if (managerUserId != authenticatedManagerId)
-            return Forbid();
-
         var query = new GetOrganizationUnitsByManagerIdQuery
         {
-            ManagerUserId = authenticatedManagerId
+            ManagerUserId = managerUserId
         };
 
-        var result = await _getByManagerIdHandler.HandleAsync(query);
+        var result = await _sender.Send(query);
 
         return Ok(result);
     }
@@ -115,20 +90,12 @@ public class OrganizationUnitController : ControllerBase
     [Authorize(Roles = "Manager")]
     public async Task<IActionResult> CheckAccessAsync(int Id)
     {
-        if (!int.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var managerId))
-        {
-            return Unauthorized();
-        }
-
         var query = new CheckOrganizationUnitAccessQuery
         {
-            OrganizationUnitId = Id,
-            ManagerUserId = managerId
+            OrganizationUnitId = Id
         };
 
-        var hasAccess = await _checkAccessHandler.HandleAsync(query);
+        var hasAccess = await _sender.Send(query);
 
         if (!hasAccess)
             return Forbid();

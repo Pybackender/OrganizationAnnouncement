@@ -1,9 +1,11 @@
+using System.Net;
+
 namespace OrganizationAnnouncement.Application.Common.Exceptions;
 
 public class ForbiddenException : BaseException
 {
     public ForbiddenException(string message)
-        : base(message, 403)
+        : base(message, (int)HttpStatusCode.Forbidden)
     {
     }
 }

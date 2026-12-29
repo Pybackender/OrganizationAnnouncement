@@ -1,6 +1,9 @@
+using MediatR;
+using OrganizationAnnouncement.Application.Announcements.Queries.GetAllAnnouncements;
+
 namespace OrganizationAnnouncement.Application.Announcements.Queries;
 
-public class GetAllAnnouncementsQuery
+public class GetAllAnnouncementsQuery : IRequest<GetAllAnnouncementsQueryResponse>
 {
     public string? Title { get; set; }
     public bool? IsPublished { get; set; }
@@ -9,6 +12,4 @@ public class GetAllAnnouncementsQuery
     public DateTime? ToDate { get; set; }
 
     public bool? IsRead { get; set; }
-    public int UserId { get; set; }
-    public string Role { get; set; } = string.Empty;
 }

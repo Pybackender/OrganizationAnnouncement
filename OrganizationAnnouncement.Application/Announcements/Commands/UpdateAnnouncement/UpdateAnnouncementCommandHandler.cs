@@ -1,3 +1,5 @@
+using MediatR;
+
 using FluentValidation;
 using OrganizationAnnouncement.Application.Announcements.Commands;
 using OrganizationAnnouncement.Application.Common.Exceptions;
@@ -7,23 +9,31 @@ using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.Announcements.Commands.UpdateAnnouncement;
 
-public class UpdateAnnouncementCommandHandler
+public class UpdateAnnouncementCommandHandler : IRequestHandler<UpdateAnnouncementCommand>
 {
+    private readonly ICurrentUser _currentUser;
     private readonly IAnnouncementRepository _repository;
     private readonly IOrganizationUnitRepository _organizationUnitRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<UpdateAnnouncementCommand> _validator;
 
     public UpdateAnnouncementCommandHandler(
+        ICurrentUser currentUser,
         IAnnouncementRepository repository,
         IOrganizationUnitRepository organizationUnitRepository,
         IUnitOfWork unitOfWork,
         IValidator<UpdateAnnouncementCommand> validator)
     {
+        _currentUser = currentUser;
         _repository = repository;
         _organizationUnitRepository = organizationUnitRepository;
         _unitOfWork = unitOfWork;
         _validator = validator;
+    }
+
+    public Task Handle(UpdateAnnouncementCommand request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task HandleAsync(UpdateAnnouncementCommand command)
@@ -41,13 +51,15 @@ public class UpdateAnnouncementCommandHandler
         if (organizationUnit == null)
             throw new NotFoundException("Organization unit not found");
 
-        if (command.Role == "Admin")
+        if (_currentUser.Role == "Admin")
         {
             // Admin can update any announcement.
         }
-        else if (command.Role == "Manager")
+        else if (_currentUser.Role == "Manager")
         {
-            if (organizationUnit.ManagerUserId != command.UserId)
+            if (!await _organizationUnitRepository.IsUnitManagedByUserAsync(
+                announcement.OrganizationUnitId,
+                _currentUser.UserId))
                 throw new ForbiddenException("Access denied");
         }
         else

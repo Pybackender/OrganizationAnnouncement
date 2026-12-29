@@ -1,9 +1,11 @@
+using MediatR;
+
 using OrganizationAnnouncement.Application.OrganizationUnits.DTOs;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.OrganizationUnits.Queries.GetAllOrganizationUnits;
 
-public class GetAllOrganizationUnitsQueryHandler
+public class GetAllOrganizationUnitsQueryHandler : IRequestHandler<GetAllOrganizationUnitsQuery, global::OrganizationAnnouncement.Application.OrganizationUnits.Queries.GetAllOrganizationUnits.GetAllOrganizationUnitsQueryResponse>
 {
     private readonly IOrganizationUnitRepository _repository;
 
@@ -11,6 +13,11 @@ public class GetAllOrganizationUnitsQueryHandler
         IOrganizationUnitRepository repository)
     {
         _repository = repository;
+    }
+
+    public Task<global::OrganizationAnnouncement.Application.OrganizationUnits.Queries.GetAllOrganizationUnits.GetAllOrganizationUnitsQueryResponse> Handle(GetAllOrganizationUnitsQuery request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task<GetAllOrganizationUnitsQueryResponse> HandleAsync(

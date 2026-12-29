@@ -8,15 +8,13 @@ public class UpdateAnnouncementRequest
 
     public string Content { get; set; } = string.Empty;
 
-    public UpdateAnnouncementCommand ToCommand(int id, int userId, string role)
+    public UpdateAnnouncementCommand ToCommand(int id)
     {
         return new UpdateAnnouncementCommand
         {
             Id = id,
             Title = Title,
             Content = Content,
-            UserId = userId,
-            Role = role
         };
     }
 }

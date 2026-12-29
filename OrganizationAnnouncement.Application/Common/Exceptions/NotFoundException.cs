@@ -1,9 +1,11 @@
+using System.Net;
+
 namespace OrganizationAnnouncement.Application.Common.Exceptions;
 
 public class NotFoundException : BaseException
 {
     public NotFoundException(string message)
-        : base(message, 404)
+        : base(message, (int)HttpStatusCode.NotFound)
     {
     }
 }

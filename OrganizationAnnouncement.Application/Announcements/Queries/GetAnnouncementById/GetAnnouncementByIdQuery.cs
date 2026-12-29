@@ -1,8 +1,8 @@
+using MediatR;
+
 namespace OrganizationAnnouncement.Application.Announcements.Queries;
 
-public class GetAnnouncementByIdQuery
+public class GetAnnouncementByIdQuery : IRequest<global::OrganizationAnnouncement.Application.Announcements.Queries.GetAnnouncementById.GetAnnouncementByIdQueryResponse>
 {
     public int Id { get; set; }
-    public int UserId { get; set; }
-    public string Role { get; set; } = string.Empty;
 }

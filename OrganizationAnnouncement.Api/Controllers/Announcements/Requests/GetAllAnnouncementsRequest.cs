@@ -11,7 +11,7 @@ public class GetAllAnnouncementsRequest
     public DateTime? ToDate { get; set; }
     public bool? IsRead { get; set; }
 
-    public GetAllAnnouncementsQuery ToQuery(int userId, string role)
+    public GetAllAnnouncementsQuery ToQuery()
     {
         return new GetAllAnnouncementsQuery
         {
@@ -20,8 +20,6 @@ public class GetAllAnnouncementsRequest
             OrganizationUnitId = OrganizationUnitId,
             FromDate = FromDate,
             ToDate = ToDate,
-            UserId = userId,
-            Role = role,
             IsRead = IsRead,
         };
     }

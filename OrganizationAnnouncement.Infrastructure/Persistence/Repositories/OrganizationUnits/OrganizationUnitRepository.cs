@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
@@ -25,7 +24,6 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         return await _context.OrganizationUnits
             .FirstOrDefaultAsync(unit => unit.Id == id);
     }
-
 
     public async Task<List<OrganizationUnit>> GetDescendantsAsync(int parentId)
     {
@@ -67,8 +65,6 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         await _context.OrganizationUnits.AddAsync(organizationUnit);
     }
 
-
-
     public async Task<List<OrganizationUnit>> GetByManagerIdAsync(int managerUserId)
     {
         return await _context.OrganizationUnits
@@ -80,8 +76,28 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         int organizationUnitId,
         int managerUserId)
     {
-        return await _context.OrganizationUnits.AnyAsync(
-            unit => unit.Id == organizationUnitId &&
-                    unit.ManagerUserId == managerUserId);
+        var units = await _context.OrganizationUnits.ToListAsync();
+
+        var visited = new HashSet<int>();
+
+        var currentId = organizationUnitId;
+
+        while (visited.Add(currentId))
+        {
+            var unit = units.FirstOrDefault(u => u.Id == currentId);
+
+            if (unit == null)
+                return false;
+
+            if (unit.ManagerUserId == managerUserId)
+                return true;
+
+            if (!unit.ParentId.HasValue)
+                return false;
+
+            currentId = unit.ParentId.Value;
+        }
+
+        return false;
     }
 }

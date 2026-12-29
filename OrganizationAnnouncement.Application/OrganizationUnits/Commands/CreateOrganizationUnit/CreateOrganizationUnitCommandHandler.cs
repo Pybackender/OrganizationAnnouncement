@@ -1,3 +1,5 @@
+using MediatR;
+
 using FluentValidation;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
@@ -9,7 +11,7 @@ using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.OrganizationUnits.Commands.CreateOrganizationUnit;
 
-public class CreateOrganizationUnitCommandHandler
+public class CreateOrganizationUnitCommandHandler : IRequestHandler<CreateOrganizationUnitCommand, global::OrganizationAnnouncement.Application.OrganizationUnits.DTOs.CreateOrganizationUnitDto>
 {
     private readonly IOrganizationUnitRepository _repository;
     private readonly IUserRepository _userRepository;
@@ -26,6 +28,11 @@ public class CreateOrganizationUnitCommandHandler
         _userRepository = userRepository;
         _unitOfWork = unitOfWork;
         _validator = validator;
+    }
+
+    public Task<global::OrganizationAnnouncement.Application.OrganizationUnits.DTOs.CreateOrganizationUnitDto> Handle(CreateOrganizationUnitCommand request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task<CreateOrganizationUnitDto> HandleAsync(

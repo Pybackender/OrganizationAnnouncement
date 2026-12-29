@@ -10,15 +10,13 @@ public class CreateAnnouncementRequest
 
     public int OrganizationUnitId { get; set; }
 
-    public CreateAnnouncementCommand ToCommand(int userId, string role)
+    public CreateAnnouncementCommand ToCommand()
     {
         return new CreateAnnouncementCommand
         {
             Title = Title,
             Content = Content,
             OrganizationUnitId = OrganizationUnitId,
-            UserId = userId,
-            Role = role
         };
     }
 }

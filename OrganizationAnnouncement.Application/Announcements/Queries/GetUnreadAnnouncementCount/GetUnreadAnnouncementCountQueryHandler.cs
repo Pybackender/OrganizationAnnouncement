@@ -1,3 +1,6 @@
+using OrganizationAnnouncement.Application.Common.Interfaces;
+using MediatR;
+
 
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Domain.Announcement.Repositories;
@@ -5,20 +8,28 @@ using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.Announcements.Queries.GetUnreadAnnouncementCount;
 
-public class GetUnreadAnnouncementCountQueryHandler
+public class GetUnreadAnnouncementCountQueryHandler : IRequestHandler<GetUnreadAnnouncementCountQuery, global::OrganizationAnnouncement.Application.Announcements.Queries.GetUnreadAnnouncementCount.GetUnreadAnnouncementCountQueryResponse>
 {
+    private readonly ICurrentUser _currentUser;
     private readonly IAnnouncementRepository _announcementRepository;
     private readonly IAnnouncementReadRepository _readRepository;
     private readonly IOrganizationUnitRepository _organizationUnitRepository;
 
     public GetUnreadAnnouncementCountQueryHandler(
+        ICurrentUser currentUser,
         IAnnouncementRepository announcementRepository,
         IAnnouncementReadRepository readRepository,
         IOrganizationUnitRepository organizationUnitRepository)
     {
+        _currentUser = currentUser;
         _announcementRepository = announcementRepository;
         _readRepository = readRepository;
         _organizationUnitRepository = organizationUnitRepository;
+    }
+
+    public Task<global::OrganizationAnnouncement.Application.Announcements.Queries.GetUnreadAnnouncementCount.GetUnreadAnnouncementCountQueryResponse> Handle(GetUnreadAnnouncementCountQuery request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task<GetUnreadAnnouncementCountQueryResponse> HandleAsync(
@@ -31,28 +42,39 @@ public class GetUnreadAnnouncementCountQueryHandler
             null,
             null,
             null,
-            query.UserId);
+            _currentUser.UserId);
 
-        if (query.Role == "Admin")
+        if (_currentUser.Role == "Admin")
         {
             // Admin can see all announcements.
         }
-        else if (query.Role == "Manager")
+        else if (_currentUser.Role == "Manager")
         {
             var organizationUnits =
                 await _organizationUnitRepository.GetAllAsync();
 
-            var myUnitIds = organizationUnits
-                .Where(unit => unit.ManagerUserId == query.UserId)
-                .Select(unit => unit.Id)
+            var myUnits = organizationUnits
+                .Where(unit => unit.ManagerUserId == _currentUser.UserId)
                 .ToList();
 
+            var allowedUnitIds = new HashSet<int>();
+
+            foreach (var unit in myUnits)
+            {
+                allowedUnitIds.Add(unit.Id);
+
+                var descendants = await _organizationUnitRepository
+                    .GetDescendantsAsync(unit.Id);
+
+                foreach (var descendant in descendants)
+                    allowedUnitIds.Add(descendant.Id);
+            }
+
             announcements = announcements
-                .Where(announcement =>
-                    myUnitIds.Contains(announcement.OrganizationUnitId))
+                .Where(a => allowedUnitIds.Contains(a.OrganizationUnitId))
                 .ToList();
         }
-        else if (query.Role == "User")
+        else if (_currentUser.Role == "User")
         {
             announcements = announcements
                 .Where(announcement => announcement.IsPublished)
@@ -68,7 +90,7 @@ public class GetUnreadAnnouncementCountQueryHandler
             .ToList();
 
         var unreadCount = await _readRepository.CountUnreadAsync(
-            query.UserId,
+            _currentUser.UserId,
             announcementIds);
 
         return new GetUnreadAnnouncementCountQueryResponse(unreadCount);

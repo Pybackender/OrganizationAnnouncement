@@ -1,9 +1,11 @@
+using System.Net;
+
 namespace OrganizationAnnouncement.Application.Common.Exceptions;
 
 public class ConflictException : BaseException
 {
     public ConflictException(string message)
-        : base(message, 409)
+        : base(message, (int)HttpStatusCode.Conflict)
     {
     }
 }

@@ -1,3 +1,5 @@
+using MediatR;
+
 using FluentValidation;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
@@ -7,7 +9,7 @@ using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.Users.Queries.Login;
 
-public class LoginQueryHandler
+public class LoginQueryHandler : IRequestHandler<LoginQuery, global::OrganizationAnnouncement.Application.Users.DTOs.LoginResponseDto>
 {
     private readonly IUserRepository _repository;
     private readonly ITokenService _tokenService;
@@ -24,6 +26,11 @@ public class LoginQueryHandler
         _tokenService = tokenService;
         _validator = validator;
         _passwordHasher = passwordHasher;
+    }
+
+    public Task<global::OrganizationAnnouncement.Application.Users.DTOs.LoginResponseDto> Handle(LoginQuery request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task<LoginResponseDto> HandleAsync(LoginQuery query)

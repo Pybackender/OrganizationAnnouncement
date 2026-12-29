@@ -4,13 +4,11 @@ namespace OrganizationAnnouncement.Api.Controllers.Announcements.Requests;
 
 public class PublishAnnouncementRequest
 {
-    public PublishAnnouncementCommand ToCommand(int id, int userId, string role)
+    public PublishAnnouncementCommand ToCommand(int id)
     {
         return new PublishAnnouncementCommand
         {
             Id = id,
-            UserId = userId,
-            Role = role
         };
     }
 }

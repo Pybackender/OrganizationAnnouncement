@@ -1,10 +1,8 @@
+using MediatR;
+
 namespace OrganizationAnnouncement.Application.Announcements.Commands.MarkAnnouncementAsRead;
 
-public class MarkAnnouncementAsReadCommand
+public class MarkAnnouncementAsReadCommand : IRequest
 {
     public int AnnouncementId { get; set; }
-
-    public int UserId { get; set; }
-
-    public string Role { get; set; } = string.Empty;
 }

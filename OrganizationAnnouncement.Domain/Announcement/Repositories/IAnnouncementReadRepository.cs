@@ -10,5 +10,4 @@ public interface IAnnouncementReadRepository
     Task AddAsync(AnnouncementRead announcementRead);
 
     Task<int> CountUnreadAsync(int userId, List<int> announcementIds);
-    Task<int> CountAllAsync(int userId, List<int> announcementIds);
 }

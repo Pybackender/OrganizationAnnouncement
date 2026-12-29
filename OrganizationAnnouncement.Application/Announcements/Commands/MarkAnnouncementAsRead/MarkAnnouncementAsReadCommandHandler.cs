@@ -1,3 +1,5 @@
+using MediatR;
+
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Domain.Announcement.Entities;
@@ -6,23 +8,31 @@ using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.Announcements.Commands.MarkAnnouncementAsRead;
 
-public class MarkAnnouncementAsReadCommandHandler
+public class MarkAnnouncementAsReadCommandHandler : IRequestHandler<MarkAnnouncementAsReadCommand>
 {
+    private readonly ICurrentUser _currentUser;
     private readonly IAnnouncementRepository _announcementRepository;
     private readonly IAnnouncementReadRepository _readRepository;
     private readonly IOrganizationUnitRepository _organizationUnitRepository;
     private readonly IUnitOfWork _unitOfWork;
 
     public MarkAnnouncementAsReadCommandHandler(
+        ICurrentUser currentUser,
         IAnnouncementRepository announcementRepository,
         IAnnouncementReadRepository readRepository,
         IOrganizationUnitRepository organizationUnitRepository,
         IUnitOfWork unitOfWork)
     {
+        _currentUser = currentUser;
         _announcementRepository = announcementRepository;
         _readRepository = readRepository;
         _organizationUnitRepository = organizationUnitRepository;
         _unitOfWork = unitOfWork;
+    }
+
+    public Task Handle(MarkAnnouncementAsReadCommand request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task HandleAsync(MarkAnnouncementAsReadCommand command)
@@ -33,11 +43,11 @@ public class MarkAnnouncementAsReadCommandHandler
         if (announcement == null)
             throw new NotFoundException("Announcement not found");
 
-        if (command.Role == "Admin")
+        if (_currentUser.Role == "Admin")
         {
             // Admin can read all announcements.
         }
-        else if (command.Role == "Manager")
+        else if (_currentUser.Role == "Manager")
         {
             var organizationUnit = await _organizationUnitRepository
                 .GetByIdAsync(announcement.OrganizationUnitId);
@@ -45,10 +55,11 @@ public class MarkAnnouncementAsReadCommandHandler
             if (organizationUnit == null)
                 throw new NotFoundException("Organization unit not found");
 
-            if (organizationUnit.ManagerUserId != command.UserId)
+            if (!await _organizationUnitRepository.IsUnitManagedByUserAsync(
+                announcement.OrganizationUnitId, _currentUser.UserId))
                 throw new ForbiddenException("Access denied");
         }
-        else if (command.Role == "User")
+        else if (_currentUser.Role == "User")
         {
             if (!announcement.IsPublished)
                 throw new ForbiddenException("Announcement is not published");
@@ -59,14 +70,14 @@ public class MarkAnnouncementAsReadCommandHandler
         }
 
         var alreadyRead = await _readRepository.ExistsAsync(
-            command.UserId,
+            _currentUser.UserId,
             command.AnnouncementId);
 
         if (alreadyRead)
             return;
 
         var announcementRead = new AnnouncementRead(
-            command.UserId,
+            _currentUser.UserId,
             command.AnnouncementId);
 
         await _readRepository.AddAsync(announcementRead);

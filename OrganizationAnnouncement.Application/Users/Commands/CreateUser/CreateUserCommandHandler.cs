@@ -1,3 +1,5 @@
+using MediatR;
+
 using FluentValidation;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
@@ -9,7 +11,7 @@ using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.Users.Commands.CreateUser;
 
-public class CreateUserCommandHandler
+public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, global::OrganizationAnnouncement.Application.Users.DTOs.UserDto>
 {
     private readonly IUserRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
@@ -26,6 +28,11 @@ public class CreateUserCommandHandler
         _unitOfWork = unitOfWork;
         _validator = validator;
         _passwordHasher = passwordHasher;
+    }
+
+    public Task<global::OrganizationAnnouncement.Application.Users.DTOs.UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+    {
+        return HandleAsync(request);
     }
 
     public async Task<UserDto> HandleAsync(CreateUserCommand command)

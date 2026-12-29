@@ -1,4 +1,4 @@
-using System.Security.Claims;
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrganizationAnnouncement.Api.Controllers.Users.Requests;
@@ -13,38 +13,23 @@ namespace OrganizationAnnouncement.Api.Controllers.Users;
 [Route("api/[controller]")]
 public class UserController : ControllerBase
 {
-    private readonly CreateUserCommandHandler _createUserHandler;
-    private readonly GetUserByIdQueryHandler _getUserByIdHandler;
-    private readonly LoginQueryHandler _loginHandler;
+    private readonly ISender _sender;
 
-    public UserController(
-        CreateUserCommandHandler createUserHandler,
-        GetUserByIdQueryHandler getUserByIdHandler,
-        LoginQueryHandler loginHandler)
+    public UserController(ISender sender)
     {
-        _createUserHandler = createUserHandler;
-        _getUserByIdHandler = getUserByIdHandler;
-        _loginHandler = loginHandler;
+        _sender = sender;
     }
 
     [HttpGet("{id}")]
     [Authorize]
     public async Task<IActionResult> GetByIdAsync(int id)
     {
-        if (!int.TryParse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier),
-                out var authenticatedUserId))
+        var query = new GetUserByIdQuery
         {
-            return Unauthorized();
-        }
+            Id = id
+        };
 
-        var isAdmin = User.IsInRole("Admin");
-
-        if (!isAdmin && id != authenticatedUserId)
-            return Forbid();
-
-        var query = new GetUserByIdQuery { Id = id };
-        var result = await _getUserByIdHandler.HandleAsync(query);
+        var result = await _sender.Send(query);
 
         return Ok(result);
     }
@@ -52,7 +37,7 @@ public class UserController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AddAsync(CreateUserRequest request)
     {
-        var result = await _createUserHandler.HandleAsync(request.ToCommand());
+        var result = await _sender.Send(request.ToCommand());
 
         return Ok(result);
     }
@@ -60,7 +45,7 @@ public class UserController : ControllerBase
     [HttpPost("login")]
     public async Task<IActionResult> LoginAsync(LoginRequest request)
     {
-        var result = await _loginHandler.HandleAsync(request.ToQuery());
+        var result = await _sender.Send(request.ToQuery());
 
         return Ok(result);
     }

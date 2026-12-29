@@ -5,15 +5,11 @@ namespace OrganizationAnnouncement.Api.Controllers.Announcements.Requests;
 public class GetAnnouncementByIdRequest
 {
     public GetAnnouncementByIdQuery ToQuery(
-        int id,
-        int userId,
-        string role)
+        int id)
     {
         return new GetAnnouncementByIdQuery
         {
             Id = id,
-            UserId = userId,
-            Role = role
         };
     }
 }
