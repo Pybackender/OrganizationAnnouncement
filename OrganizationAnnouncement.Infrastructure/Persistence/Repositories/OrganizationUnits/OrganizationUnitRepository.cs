@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.EntityFrameworkCore;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
@@ -16,48 +17,32 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
 
     public async Task<List<OrganizationUnit>> GetAllAsync()
     {
-        return await _context.OrganizationUnits.ToListAsync();
+        var connection = _context.Database.GetDbConnection();
+
+        var units = await connection.QueryAsync<OrganizationUnit>(
+            "SELECT * FROM get_all_organization_units()");
+
+        return units.ToList();
     }
 
     public async Task<OrganizationUnit?> GetByIdAsync(int id)
     {
-        return await _context.OrganizationUnits
-            .FirstOrDefaultAsync(unit => unit.Id == id);
+        var connection = _context.Database.GetDbConnection();
+
+        return await connection.QuerySingleOrDefaultAsync<OrganizationUnit>(
+            "SELECT * FROM get_organization_unit_by_id(@p_id)",
+            new { p_id = id });
     }
 
     public async Task<List<OrganizationUnit>> GetDescendantsAsync(int parentId)
     {
-        var allUnits = await _context.OrganizationUnits.ToListAsync();
+        var connection = _context.Database.GetDbConnection();
 
-        var childrenLookup = allUnits
-            .Where(unit => unit.ParentId.HasValue)
-            .GroupBy(unit => unit.ParentId.GetValueOrDefault())
-            .ToDictionary(group => group.Key, group => group.ToList());
+        var units = await connection.QueryAsync<OrganizationUnit>(
+            "SELECT * FROM get_organization_unit_descendants(@p_parent_id)",
+            new { p_parent_id = parentId });
 
-        var result = new List<OrganizationUnit>();
-        var queue = new Queue<int>();
-        var visited = new HashSet<int> { parentId };
-
-        queue.Enqueue(parentId);
-
-        while (queue.Count > 0)
-        {
-            var currentId = queue.Dequeue();
-
-            if (!childrenLookup.TryGetValue(currentId, out var children))
-                continue;
-
-            foreach (var child in children)
-            {
-                if (!visited.Add(child.Id))
-                    continue;
-
-                result.Add(child);
-                queue.Enqueue(child.Id);
-            }
-        }
-
-        return result;
+        return units.ToList();
     }
 
     public async Task AddAsync(OrganizationUnit organizationUnit)
@@ -67,37 +52,27 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
 
     public async Task<List<OrganizationUnit>> GetByManagerIdAsync(int managerUserId)
     {
-        return await _context.OrganizationUnits
-            .Where(unit => unit.ManagerUserId == managerUserId)
-            .ToListAsync();
+        var connection = _context.Database.GetDbConnection();
+
+        var units = await connection.QueryAsync<OrganizationUnit>(
+            "SELECT * FROM get_organization_units_by_manager(@p_manager_id)",
+            new { p_manager_id = managerUserId });
+
+        return units.ToList();
     }
 
     public async Task<bool> IsUnitManagedByUserAsync(
         int organizationUnitId,
         int managerUserId)
     {
-        var units = await _context.OrganizationUnits.ToListAsync();
+        var connection = _context.Database.GetDbConnection();
 
-        var visited = new HashSet<int>();
-
-        var currentId = organizationUnitId;
-
-        while (visited.Add(currentId))
-        {
-            var unit = units.FirstOrDefault(u => u.Id == currentId);
-
-            if (unit == null)
-                return false;
-
-            if (unit.ManagerUserId == managerUserId)
-                return true;
-
-            if (!unit.ParentId.HasValue)
-                return false;
-
-            currentId = unit.ParentId.Value;
-        }
-
-        return false;
+        return await connection.ExecuteScalarAsync<bool>(
+            "SELECT is_unit_managed_by_user(@p_unit_id, @p_manager_id)",
+            new
+            {
+                p_unit_id = organizationUnitId,
+                p_manager_id = managerUserId
+            });
     }
 }

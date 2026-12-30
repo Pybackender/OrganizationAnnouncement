@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.EntityFrameworkCore;
 using OrganizationAnnouncement.Domain.Users.Entities;
 using OrganizationAnnouncement.Domain.Users.Repositories;
@@ -16,8 +17,10 @@ public class UserRepository : IUserRepository
 
     public async Task<User?> GetByIdAsync(int id)
     {
-        return await _context.Users
-            .FirstOrDefaultAsync(user => user.Id == id);
+        return await _context.Database.GetDbConnection()
+            .QuerySingleOrDefaultAsync<User>(
+                "SELECT * FROM get_user_by_id(@p_id)",
+                new { p_id = id });
     }
 
     public async Task AddAsync(User user)
@@ -27,13 +30,17 @@ public class UserRepository : IUserRepository
 
     public async Task<bool> ExistsByUsernameAsync(string username)
     {
-        return await _context.Users
-            .AnyAsync(user => user.Username == username);
+        return await _context.Database.GetDbConnection()
+            .ExecuteScalarAsync<bool>(
+                "SELECT exists_user_by_username(@p_username)",
+                new { p_username = username });
     }
 
     public async Task<User?> GetByUsernameAsync(string username)
     {
-        return await _context.Users
-            .FirstOrDefaultAsync(user => user.Username == username);
+        return await _context.Database.GetDbConnection()
+            .QuerySingleOrDefaultAsync<User>(
+                "SELECT * FROM get_user_by_username(@p_username)",
+                new { p_username = username });
     }
 }

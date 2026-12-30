@@ -1,7 +1,5 @@
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using MediatR;
-using OrganizationAnnouncement.Application.Announcements.DTOs;
-using OrganizationAnnouncement.Application.Announcements.Queries;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Domain.Announcement.Repositories;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;

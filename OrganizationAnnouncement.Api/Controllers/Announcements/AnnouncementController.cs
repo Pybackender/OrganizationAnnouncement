@@ -95,4 +95,27 @@ public class AnnouncementController : ControllerBase
 
         return Ok(result);
     }
+
+    [HttpGet("count/{organizationUnitId}")]
+    public async Task<IActionResult> CountByIdAcysn(int organizationUnitId)
+    {
+        var request = new GetAnnouncementCountByUnitRequest();
+        var count = await _sender.Send(request.ToQuery(organizationUnitId));
+        return Ok(count);
+    }
+
+    [HttpGet("Count-IsPublished/{organizationUnitId}")]
+    public async Task<int> CountIsPublished(int organizationUnitId)
+    {
+        var annuncement = new GetAnnouncementCountByIsPublishedRequest();
+        var result = await _sender.Send(annuncement.ToQuery(organizationUnitId));
+        return result;
+    }
+    [HttpGet("count-unpublished/{OrganizationUnitId}")]
+    public async Task<IActionResult> CountUnPublished(int OrganizationUnitId)
+    {
+        var Request = new GetAnnouncementCountUnPublishedRequest();
+        var result = await _sender.Send(Request.ToQuery(OrganizationUnitId));
+        return Ok(result);
+    }
 }

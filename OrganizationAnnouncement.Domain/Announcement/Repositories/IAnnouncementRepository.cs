@@ -20,4 +20,10 @@ public interface IAnnouncementRepository
 
     Task DeleteAsync(AnnouncementEntity announcement);
 
+    Task<int> CountByIdAcysn(int organizationUnitId);
+
+    Task<int> CountIsPublished(int organizationUnitId);
+
+    Task<int> CountUnPublished(int organizationUnitId);
+
 }

@@ -9,6 +9,16 @@ builder.Services.AddApi(builder.Configuration);
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.InitializeSqlAsync();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.InitializeSqlAsync();
+}
+
 app.UseApi();
 
 app.Run();
