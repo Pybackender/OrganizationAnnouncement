@@ -1,0 +1,7 @@
+using MediatR;
+
+namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries;
+
+public class GetAllOrganizationUnitsQuery : IRequest<global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetAllOrganizationUnits.GetAllOrganizationUnitsQueryResponse>
+{
+}

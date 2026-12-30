@@ -1,0 +1,7 @@
+using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
+
+namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById;
+
+public class GetOrganizationUnitByIdQueryResponse : OrganizationUnitDto
+{
+}

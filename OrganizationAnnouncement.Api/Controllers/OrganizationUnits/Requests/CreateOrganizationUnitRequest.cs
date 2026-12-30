@@ -1,4 +1,4 @@
-using OrganizationAnnouncement.Application.OrganizationUnits.Commands;
+using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Commands;
 
 namespace OrganizationAnnouncement.Api.Controllers.OrganizationUnits.Requests;
 

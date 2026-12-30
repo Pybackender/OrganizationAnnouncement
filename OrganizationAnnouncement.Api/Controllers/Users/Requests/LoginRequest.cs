@@ -1,4 +1,4 @@
-using OrganizationAnnouncement.Application.Users.Queries;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Queries;
 
 namespace OrganizationAnnouncement.Api.Controllers.Users.Requests;
 

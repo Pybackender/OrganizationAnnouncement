@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 
 using OrganizationAnnouncement.Application.Common.Interfaces;
-using OrganizationAnnouncement.Application.Users.Services;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Services;
 using OrganizationAnnouncement.Domain.Announcement.Repositories;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 using OrganizationAnnouncement.Domain.Users.Repositories;

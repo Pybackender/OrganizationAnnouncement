@@ -1,0 +1,26 @@
+using FluentValidation;
+
+namespace OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands.CreateAnnouncement;
+
+public class CreateAnnouncementCommandValidator
+    : AbstractValidator<CreateAnnouncementCommand>
+{
+    public CreateAnnouncementCommandValidator()
+    {
+        RuleFor(x => x.Title)
+            .NotEmpty()
+            .WithMessage("Title is required.")
+            .MaximumLength(200)
+            .WithMessage("Title must not exceed 200 characters.");
+
+        RuleFor(x => x.Content)
+            .NotEmpty()
+            .WithMessage("Content is required.")
+            .MaximumLength(5000)
+            .WithMessage("Content must not exceed 5000 characters.");
+
+        RuleFor(x => x.OrganizationUnitId)
+            .GreaterThan(0)
+            .WithMessage("Organization unit ID must be greater than zero.");
+    }
+}

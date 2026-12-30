@@ -2,10 +2,10 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrganizationAnnouncement.Api.Controllers.Users.Requests;
-using OrganizationAnnouncement.Application.Users.Commands.CreateUser;
-using OrganizationAnnouncement.Application.Users.Queries;
-using OrganizationAnnouncement.Application.Users.Queries.GetUserById;
-using OrganizationAnnouncement.Application.Users.Queries.Login;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Commands.CreateUser;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Queries;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Queries.GetUserById;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Queries.Login;
 
 namespace OrganizationAnnouncement.Api.Controllers.Users;
 

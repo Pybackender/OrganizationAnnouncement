@@ -2,8 +2,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrganizationAnnouncement.Api.Controllers.Announcements.Requests;
-using OrganizationAnnouncement.Application.Announcements.Commands.MarkAnnouncementAsRead;
-using OrganizationAnnouncement.Application.Announcements.Queries.GetUnreadAnnouncementCount;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands.MarkAnnouncementAsRead;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetUnreadAnnouncementCount;
 
 namespace OrganizationAnnouncement.Api.Controllers.Announcements;
 

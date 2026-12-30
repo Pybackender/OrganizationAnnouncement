@@ -3,8 +3,8 @@ using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using OrganizationAnnouncement.Application.Users.Services;
-using OrganizationAnnouncement.Application.Users.Settings;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Services;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Settings;
 using OrganizationAnnouncement.Domain.Users.Enums;
 
 namespace OrganizationAnnouncement.Infrastructure.Users.Services;

@@ -1,0 +1,8 @@
+using MediatR;
+
+
+namespace OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetUnreadAnnouncementCount;
+
+public class GetUnreadAnnouncementCountQuery : IRequest<global::OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetUnreadAnnouncementCount.GetUnreadAnnouncementCountQueryResponse>
+{
+}

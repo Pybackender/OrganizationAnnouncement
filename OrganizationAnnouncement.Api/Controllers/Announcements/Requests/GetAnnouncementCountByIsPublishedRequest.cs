@@ -1,4 +1,4 @@
-using OrganizationAnnouncement.Application.Announcements.Queries.GetAnnouncementCountByIsPublished;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetAnnouncementCountByIsPublished;
 
 namespace OrganizationAnnouncement.Api.Controllers.Announcements.Requests;
 

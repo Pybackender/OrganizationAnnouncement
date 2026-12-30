@@ -1,4 +1,4 @@
-using OrganizationAnnouncement.Application.Announcements.Queries.GetAnnouncementCountUnPublished;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetAnnouncementCountUnPublished;
 
 namespace OrganizationAnnouncement.Api.Controllers.Announcements.Requests;
 

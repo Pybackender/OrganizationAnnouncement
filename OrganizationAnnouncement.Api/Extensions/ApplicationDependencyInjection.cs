@@ -1,4 +1,4 @@
-using OrganizationAnnouncement.Application.Announcements.Commands;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands;
 
 namespace OrganizationAnnouncement.Api.Extensions;
 

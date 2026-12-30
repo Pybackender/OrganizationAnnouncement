@@ -1,12 +1,12 @@
 using OrganizationAnnouncement.Api.Middleware;
 using FluentValidation;
 using FluentValidation.AspNetCore;
-using OrganizationAnnouncement.Application.Announcements.Commands.CreateAnnouncement;
+using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands.CreateAnnouncement;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Options;
-using OrganizationAnnouncement.Application.Users.Settings;
+using OrganizationAnnouncement.Application.ApplicationServices.Users.Settings;
 using OrganizationAnnouncement.Api.ExceptionHandling;
 
 using OrganizationAnnouncement.Application.Common.Interfaces;
