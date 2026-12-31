@@ -1,12 +1,21 @@
 CREATE OR REPLACE FUNCTION count_announcements_by_status(
-    unit_id INTEGER,
-    published BOOLEAN
+    p_unit_id INTEGER,
+    p_published BOOLEAN,
+    p_user_id INTEGER,
+    p_role TEXT
 )
 RETURNS INTEGER
 LANGUAGE sql
 AS $$
     SELECT COUNT(*)::INTEGER
-    FROM "Announcements"
-    WHERE "OrganizationUnitId" = unit_id
-      AND "IsPublished" = published;
+    FROM get_all_announcements(
+        NULL::TEXT,
+        p_published,
+        p_unit_id,
+        NULL::TIMESTAMPTZ,
+        NULL::TIMESTAMPTZ,
+        NULL::BOOLEAN,
+        p_user_id,
+        p_role
+    );
 $$;

@@ -1,25 +1,20 @@
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using MediatR;
 using OrganizationAnnouncement.Application.Common.Exceptions;
-using OrganizationAnnouncement.Domain.Announcement.Repositories;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetAnnouncementById;
 
 public class GetAnnouncementByIdQueryHandler : IRequestHandler<GetAnnouncementByIdQuery, GetAnnouncementByIdQueryResponse>
 {
     private readonly ICurrentUser _currentUser;
-    private readonly IAnnouncementRepository _repository;
-    private readonly IOrganizationUnitRepository _organizationUnitRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public GetAnnouncementByIdQueryHandler(
         ICurrentUser currentUser,
-        IAnnouncementRepository repository,
-        IOrganizationUnitRepository organizationUnitRepository)
+        IUnitOfWork unitOfWork)
     {
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _repository = repository;
-        _organizationUnitRepository = organizationUnitRepository;
     }
 
     public Task<GetAnnouncementByIdQueryResponse> Handle(
@@ -32,44 +27,14 @@ public class GetAnnouncementByIdQueryHandler : IRequestHandler<GetAnnouncementBy
     public async Task<GetAnnouncementByIdQueryResponse> HandleAsync(
         GetAnnouncementByIdQuery query)
     {
-        var result = await _repository.GetByIdAsync(query.Id);
+        var result = await _unitOfWork.Announcements
+            .GetByIdWithAccessAsync(
+                query.Id,
+                _currentUser.UserId,
+                _currentUser.Role);
 
         if (result == null)
             throw new NotFoundException("Announcement not found");
-
-        if (_currentUser.Role == "Admin")
-        {
-            // Admin can see all announcements.
-        }
-        else if (_currentUser.Role == "Manager")
-        {
-            var organizationUnit =
-                await _organizationUnitRepository.GetByIdAsync(
-                    result.OrganizationUnitId);
-
-            if (organizationUnit == null)
-                throw new NotFoundException("Organization unit not found");
-
-            var hasAccess = await _organizationUnitRepository
-                .IsUnitManagedByUserAsync(
-                    result.OrganizationUnitId,
-                    _currentUser.UserId);
-
-            if (!hasAccess)
-                throw new ForbiddenException("Access denied");
-        }
-        else if (_currentUser.Role == "User")
-        {
-            if (!result.IsPublished)
-            {
-                throw new ForbiddenException(
-                    "Announcement is not published");
-            }
-        }
-        else
-        {
-            throw new ForbiddenException("Invalid role");
-        }
 
         return new GetAnnouncementByIdQueryResponse
         {

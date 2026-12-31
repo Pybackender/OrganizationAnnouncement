@@ -7,24 +7,20 @@ using OrganizationAnnouncement.Application.ApplicationServices.Users.Commands;
 using OrganizationAnnouncement.Application.ApplicationServices.Users.DTOs;
 using OrganizationAnnouncement.Domain.Users.Entities;
 using OrganizationAnnouncement.Domain.Users.Enums;
-using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Users.Commands.CreateUser;
 
 public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, global::OrganizationAnnouncement.Application.ApplicationServices.Users.DTOs.UserDto>
 {
-    private readonly IUserRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<CreateUserCommand> _validator;
     private readonly IPasswordHasher _passwordHasher;
 
     public CreateUserCommandHandler(
-        IUserRepository repository,
         IUnitOfWork unitOfWork,
         IValidator<CreateUserCommand> validator,
         IPasswordHasher passwordHasher)
     {
-        _repository = repository;
         _unitOfWork = unitOfWork;
         _validator = validator;
         _passwordHasher = passwordHasher;
@@ -43,7 +39,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, globa
             throw new BadRequestException(
                 string.Join("; ", validationResult.Errors.Select(x => x.ErrorMessage)));
 
-        var exists = await _repository.ExistsByUsernameAsync(command.Username);
+        var exists = await _unitOfWork.Users.ExistsByUsernameAsync(command.Username);
 
         if (exists)
             throw new ConflictException("Username already exists");
@@ -53,7 +49,7 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, globa
             command.Username,
             _passwordHasher.HashPassword(command.Password));
 
-        await _repository.AddAsync(user);
+        await _unitOfWork.Users.AddAsync(user);
         await _unitOfWork.SaveChangesAsync();
 
         return new UserDto

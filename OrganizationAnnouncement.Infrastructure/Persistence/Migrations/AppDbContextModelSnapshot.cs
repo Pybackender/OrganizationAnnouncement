@@ -120,6 +120,9 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("OrganizationUnitId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -132,6 +135,8 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("OrganizationUnitId");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -192,6 +197,16 @@ namespace OrganizationAnnouncement.Infrastructure.Persistence.Migrations
                     b.Navigation("Manager");
 
                     b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("OrganizationAnnouncement.Domain.Users.Entities.User", b =>
+                {
+                    b.HasOne("OrganizationAnnouncement.Domain.OrganizationUnits.Entities.OrganizationUnit", "OrganizationUnit")
+                        .WithMany()
+                        .HasForeignKey("OrganizationUnitId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("OrganizationUnit");
                 });
 
             modelBuilder.Entity("OrganizationAnnouncement.Domain.Announcement.Entities.Announcement", b =>

@@ -1,19 +1,20 @@
 using MediatR;
+using OrganizationAnnouncement.Application.Common.Interfaces;
 
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById;
 
 public class GetOrganizationUnitByIdQueryHandler : IRequestHandler<GetOrganizationUnitByIdQuery, global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById.GetOrganizationUnitByIdQueryResponse>
 {
-    private readonly IOrganizationUnitRepository _repository;
+
+    private readonly IUnitOfWork _unitOfWork;
 
     public GetOrganizationUnitByIdQueryHandler(
-        IOrganizationUnitRepository repository)
+        IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
     }
 
     public Task<global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById.GetOrganizationUnitByIdQueryResponse> Handle(GetOrganizationUnitByIdQuery request, CancellationToken cancellationToken)
@@ -24,7 +25,7 @@ public class GetOrganizationUnitByIdQueryHandler : IRequestHandler<GetOrganizati
     public async Task<GetOrganizationUnitByIdQueryResponse> HandleAsync(
         GetOrganizationUnitByIdQuery query)
     {
-        var organizationUnit = await _repository.GetByIdAsync(query.Id);
+        var organizationUnit = await _unitOfWork.OrganizationUnits.GetByIdAsync(query.Id);
 
         if (organizationUnit == null)
             throw new NotFoundException("Organization unit not found");

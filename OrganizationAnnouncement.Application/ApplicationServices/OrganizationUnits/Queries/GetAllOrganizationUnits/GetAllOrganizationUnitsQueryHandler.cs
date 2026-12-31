@@ -1,18 +1,19 @@
 using MediatR;
+using OrganizationAnnouncement.Application.Common.Interfaces;
 
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetAllOrganizationUnits;
 
 public class GetAllOrganizationUnitsQueryHandler : IRequestHandler<GetAllOrganizationUnitsQuery, global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetAllOrganizationUnits.GetAllOrganizationUnitsQueryResponse>
 {
-    private readonly IOrganizationUnitRepository _repository;
+
+    private readonly IUnitOfWork _unitOfWork;
 
     public GetAllOrganizationUnitsQueryHandler(
-        IOrganizationUnitRepository repository)
+        IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
     }
 
     public Task<global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetAllOrganizationUnits.GetAllOrganizationUnitsQueryResponse> Handle(GetAllOrganizationUnitsQuery request, CancellationToken cancellationToken)
@@ -23,7 +24,7 @@ public class GetAllOrganizationUnitsQueryHandler : IRequestHandler<GetAllOrganiz
     public async Task<GetAllOrganizationUnitsQueryResponse> HandleAsync(
         GetAllOrganizationUnitsQuery query)
     {
-        var organizationUnits = await _repository.GetAllAsync();
+        var organizationUnits = await _unitOfWork.OrganizationUnits.GetAllAsync();
 
         var response = organizationUnits.Select(unit => new OrganizationUnitDto
         {

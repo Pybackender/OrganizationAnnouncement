@@ -17,7 +17,11 @@ public static class SqlInitializer
 
         var files = assembly.GetManifestResourceNames()
             .Where(name => name.Contains(".StoredProcedures.")
-                && name.EndsWith(".sql"));
+                && name.EndsWith(".sql"))
+            .OrderBy(name =>
+                name.EndsWith(".GetAllAnnouncements.sql") ? 0 :
+                name.EndsWith(".CountUnread.sql") ? 2 : 1)
+            .ThenBy(name => name);
 
         foreach (var file in files)
         {

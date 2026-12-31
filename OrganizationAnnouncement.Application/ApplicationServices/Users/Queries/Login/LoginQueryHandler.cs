@@ -5,24 +5,23 @@ using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Application.ApplicationServices.Users.DTOs;
 using OrganizationAnnouncement.Application.ApplicationServices.Users.Services;
-using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Users.Queries.Login;
 
 public class LoginQueryHandler : IRequestHandler<LoginQuery, global::OrganizationAnnouncement.Application.ApplicationServices.Users.DTOs.LoginResponseDto>
 {
-    private readonly IUserRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ITokenService _tokenService;
     private readonly IValidator<LoginQuery> _validator;
     private readonly IPasswordHasher _passwordHasher;
 
     public LoginQueryHandler(
-        IUserRepository repository,
+        IUnitOfWork unitOfWork,
         ITokenService tokenService,
         IValidator<LoginQuery> validator,
         IPasswordHasher passwordHasher)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
         _tokenService = tokenService;
         _validator = validator;
         _passwordHasher = passwordHasher;
@@ -41,7 +40,7 @@ public class LoginQueryHandler : IRequestHandler<LoginQuery, global::Organizatio
             throw new BadRequestException(
                 string.Join("; ", validationResult.Errors.Select(x => x.ErrorMessage)));
 
-        var user = await _repository.GetByUsernameAsync(query.Username);
+        var user = await _unitOfWork.Users.GetByUsernameAsync(query.Username);
 
         if (user == null ||
             !_passwordHasher.VerifyPassword(query.Password, user.PasswordHash))

@@ -1,18 +1,19 @@
 using MediatR;
+using OrganizationAnnouncement.Application.Common.Interfaces;
 
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetDescendantsOrganizationUnits;
 
 public class GetDescendantsOrganizationUnitsQueryHandler : IRequestHandler<GetDescendantsOrganizationUnitsQuery, global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetDescendantsOrganizationUnits.GetDescendantsOrganizationUnitsQueryResponse>
 {
-    private readonly IOrganizationUnitRepository _repository;
+
+    private readonly IUnitOfWork _unitOfWork;
 
     public GetDescendantsOrganizationUnitsQueryHandler(
-        IOrganizationUnitRepository repository)
+        IUnitOfWork unitOfWork)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
     }
 
     public Task<global::OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetDescendantsOrganizationUnits.GetDescendantsOrganizationUnitsQueryResponse> Handle(GetDescendantsOrganizationUnitsQuery request, CancellationToken cancellationToken)
@@ -23,7 +24,7 @@ public class GetDescendantsOrganizationUnitsQueryHandler : IRequestHandler<GetDe
     public async Task<GetDescendantsOrganizationUnitsQueryResponse> HandleAsync(
         GetDescendantsOrganizationUnitsQuery query)
     {
-        var organizationUnits = await _repository.GetDescendantsAsync(query.ParentId);
+        var organizationUnits = await _unitOfWork.OrganizationUnits.GetDescendantsAsync(query.ParentId);
 
         var response = organizationUnits.Select(unit => new OrganizationUnitDto
         {

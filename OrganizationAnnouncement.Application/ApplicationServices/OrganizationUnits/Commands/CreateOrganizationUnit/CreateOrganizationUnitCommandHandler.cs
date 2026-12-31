@@ -5,26 +5,19 @@ using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
 using OrganizationAnnouncement.Domain.OrganizationUnits.Entities;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
-using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Commands.CreateOrganizationUnit;
 
 public class CreateOrganizationUnitCommandHandler : IRequestHandler<CreateOrganizationUnitCommand,CreateOrganizationUnitDto>
 {
-    private readonly IOrganizationUnitRepository _repository;
-    private readonly IUserRepository _userRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<CreateOrganizationUnitCommand> _validator;
 
     public CreateOrganizationUnitCommandHandler(
-        IOrganizationUnitRepository repository,
-        IUserRepository userRepository,
         IUnitOfWork unitOfWork,
         IValidator<CreateOrganizationUnitCommand> validator)
     {
-        _repository = repository;
-        _userRepository = userRepository;
+        _unitOfWork = unitOfWork;
         _unitOfWork = unitOfWork;
         _validator = validator;
     }
@@ -49,7 +42,7 @@ public class CreateOrganizationUnitCommandHandler : IRequestHandler<CreateOrgani
 
         if (command.ParentId.HasValue)
         {
-            var parent = await _repository.GetByIdAsync(command.ParentId.Value);
+            var parent = await _unitOfWork.OrganizationUnits.GetByIdAsync(command.ParentId.Value);
 
             if (parent == null)
                 throw new NotFoundException("Parent unit not found");
@@ -57,7 +50,7 @@ public class CreateOrganizationUnitCommandHandler : IRequestHandler<CreateOrgani
 
         if (command.ManagerUserId.HasValue)
         {
-            var manager = await _userRepository.GetByIdAsync(
+            var manager = await _unitOfWork.Users.GetByIdAsync(
                 command.ManagerUserId.Value);
 
             if (manager == null)
@@ -69,7 +62,7 @@ public class CreateOrganizationUnitCommandHandler : IRequestHandler<CreateOrgani
             command.ParentId,
             command.ManagerUserId);
 
-        await _repository.AddAsync(organizationUnit);
+        await _unitOfWork.OrganizationUnits.AddAsync(organizationUnit);
         await _unitOfWork.SaveChangesAsync();
 
         return new CreateOrganizationUnitDto

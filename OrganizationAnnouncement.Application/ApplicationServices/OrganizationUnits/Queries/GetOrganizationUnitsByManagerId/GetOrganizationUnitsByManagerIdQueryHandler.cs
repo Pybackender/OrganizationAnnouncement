@@ -2,7 +2,6 @@ using MediatR;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitsByManagerId;
 
@@ -10,14 +9,14 @@ public class GetOrganizationUnitsByManagerIdQueryHandler
     : IRequestHandler<GetOrganizationUnitsByManagerIdQuery,
         GetOrganizationUnitsByManagerIdQueryResponse>
 {
-    private readonly IOrganizationUnitRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
 
     public GetOrganizationUnitsByManagerIdQueryHandler(
-        IOrganizationUnitRepository repository,
+        IUnitOfWork unitOfWork,
         ICurrentUser currentUser)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -38,7 +37,7 @@ public class GetOrganizationUnitsByManagerIdQueryHandler
             query.ManagerUserId != _currentUser.UserId)
             throw new ForbiddenException("Access denied.");
 
-        var organizationUnits = await _repository.GetByManagerIdAsync(
+        var organizationUnits = await _unitOfWork.OrganizationUnits.GetByManagerIdAsync(
             query.ManagerUserId);
 
         var response = organizationUnits.Select(unit => new OrganizationUnitDto

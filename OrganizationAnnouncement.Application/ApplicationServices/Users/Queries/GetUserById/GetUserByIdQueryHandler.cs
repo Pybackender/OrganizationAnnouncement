@@ -2,21 +2,20 @@ using MediatR;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Application.ApplicationServices.Users.DTOs;
-using OrganizationAnnouncement.Domain.Users.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Users.Queries.GetUserById;
 
 public class GetUserByIdQueryHandler
     : IRequestHandler<GetUserByIdQuery, UserDto>
 {
-    private readonly IUserRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
 
     public GetUserByIdQueryHandler(
-        IUserRepository repository,
+        IUnitOfWork unitOfWork,
         ICurrentUser currentUser)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -38,7 +37,7 @@ public class GetUserByIdQueryHandler
             query.Id != _currentUser.UserId)
             throw new ForbiddenException("Access denied");
 
-        var user = await _repository.GetByIdAsync(query.Id);
+        var user = await _unitOfWork.Users.GetByIdAsync(query.Id);
 
         if (user == null)
             throw new NotFoundException("User not found");

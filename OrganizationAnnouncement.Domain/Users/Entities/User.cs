@@ -18,6 +18,11 @@ public class User
 
     public UserRole Role { get; private set; } = UserRole.User;
 
+    public int? OrganizationUnitId { get; private set; }
+
+    public OrganizationUnit? OrganizationUnit { get; private set; }
+
+
     public IReadOnlyCollection<OrganizationUnit> ManagedUnits
         => _managedUnits.AsReadOnly();
 

@@ -4,29 +4,21 @@ using FluentValidation;
 using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.Common.Interfaces;
-using OrganizationAnnouncement.Domain.Announcement.Repositories;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Announcements.Commands.PublishAnnouncement;
 
 public class PublishAnnouncementCommandHandler : IRequestHandler<PublishAnnouncementCommand>
 {
     private readonly ICurrentUser _currentUser;
-    private readonly IAnnouncementRepository _repository;
-    private readonly IOrganizationUnitRepository _organizationUnitRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IValidator<PublishAnnouncementCommand> _validator;
 
     public PublishAnnouncementCommandHandler(
         ICurrentUser currentUser,
-        IAnnouncementRepository repository,
-        IOrganizationUnitRepository organizationUnitRepository,
         IUnitOfWork unitOfWork,
         IValidator<PublishAnnouncementCommand> validator)
     {
         _currentUser = currentUser;
-        _repository = repository;
-        _organizationUnitRepository = organizationUnitRepository;
         _unitOfWork = unitOfWork;
         _validator = validator;
     }
@@ -44,11 +36,11 @@ public class PublishAnnouncementCommandHandler : IRequestHandler<PublishAnnounce
             throw new BadRequestException(string.Join("; ",
                 validationResult.Errors.Select(x => x.ErrorMessage)));
 
-        var announcement = await _repository.GetByIdAsync(command.Id);
+        var announcement = await _unitOfWork.Announcements.GetByIdForUpdateAsync(command.Id);
         if (announcement == null)
             throw new NotFoundException("Announcement not found");
 
-        var organizationUnit = await _organizationUnitRepository
+        var organizationUnit = await _unitOfWork.OrganizationUnits
             .GetByIdAsync(announcement.OrganizationUnitId);
         if (organizationUnit == null)
             throw new NotFoundException("Organization unit not found");
@@ -59,7 +51,7 @@ public class PublishAnnouncementCommandHandler : IRequestHandler<PublishAnnounce
         }
         else if (_currentUser.Role == "Manager")
         {
-            if (!await _organizationUnitRepository.IsUnitManagedByUserAsync(
+            if (!await _unitOfWork.OrganizationUnits.IsUnitManagedByUserAsync(
                 announcement.OrganizationUnitId,
                 _currentUser.UserId))
                 throw new ForbiddenException("Access denied");

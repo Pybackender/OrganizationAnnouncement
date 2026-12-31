@@ -2,21 +2,20 @@ using MediatR;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 using OrganizationAnnouncement.Application.Common.Exceptions;
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.CheckOrganizationUnitAccess;
 
 public class CheckOrganizationUnitAccessQueryHandler
     : IRequestHandler<CheckOrganizationUnitAccessQuery, bool>
 {
-    private readonly IOrganizationUnitRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUser _currentUser;
 
     public CheckOrganizationUnitAccessQueryHandler(
-        IOrganizationUnitRepository repository,
+        IUnitOfWork unitOfWork,
         ICurrentUser currentUser)
     {
-        _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -36,7 +35,7 @@ public class CheckOrganizationUnitAccessQueryHandler
         if (_currentUser.Role != "Manager")
             throw new ForbiddenException("Access denied.");
 
-        return await _repository.IsUnitManagedByUserAsync(
+        return await _unitOfWork.OrganizationUnits.IsUnitManagedByUserAsync(
             query.OrganizationUnitId,
             _currentUser.UserId);
     }

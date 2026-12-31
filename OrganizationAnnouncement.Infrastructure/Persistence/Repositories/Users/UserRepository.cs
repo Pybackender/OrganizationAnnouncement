@@ -23,6 +23,18 @@ public class UserRepository : IUserRepository
                 new { p_id = id });
     }
 
+    public async Task<int?> GetOrganizationUnitIdAsync(int userId)
+    {
+        return await _context.Database.GetDbConnection()
+            .ExecuteScalarAsync<int?>(
+                """
+                SELECT "OrganizationUnitId"
+                FROM "Users"
+                WHERE "Id" = @userId
+                """,
+                new { userId });
+    }
+
     public async Task AddAsync(User user)
     {
         await _context.Users.AddAsync(user);

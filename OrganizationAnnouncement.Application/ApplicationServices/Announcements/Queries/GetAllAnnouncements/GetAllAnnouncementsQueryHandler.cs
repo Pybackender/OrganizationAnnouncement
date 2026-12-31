@@ -3,25 +3,20 @@ using MediatR;
 using OrganizationAnnouncement.Application.ApplicationServices.Announcements.DTOs;
 using OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries;
 using OrganizationAnnouncement.Application.Common.Exceptions;
-using OrganizationAnnouncement.Domain.Announcement.Repositories;
-using OrganizationAnnouncement.Domain.OrganizationUnits.Repositories;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.Announcements.Queries.GetAllAnnouncements;
 
 public class GetAllAnnouncementsQueryHandler : IRequestHandler<GetAllAnnouncementsQuery, GetAllAnnouncementsQueryResponse>
 {
     private readonly ICurrentUser _currentUser;
-    private readonly IAnnouncementRepository _repository;
-    private readonly IOrganizationUnitRepository _organizationUnitRepository;
+    private readonly IUnitOfWork _unitOfWork;
 
     public GetAllAnnouncementsQueryHandler(
         ICurrentUser currentUser,
-        IAnnouncementRepository repository,
-        IOrganizationUnitRepository organizationUnitRepository)
+        IUnitOfWork unitOfWork)
     {
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
-        _repository = repository;
-        _organizationUnitRepository = organizationUnitRepository;
     }
 
     public Task<GetAllAnnouncementsQueryResponse> Handle(
@@ -41,56 +36,22 @@ public class GetAllAnnouncementsQueryHandler : IRequestHandler<GetAllAnnouncemen
             throw new BadRequestException("Invalid date range");
         }
 
-        var result = await _repository.GetAllAsync(
+        if (_currentUser.Role != "Admin" &&
+            _currentUser.Role != "Manager" &&
+            _currentUser.Role != "User")
+        {
+            throw new ForbiddenException("Invalid role");
+        }
+
+        var result = await _unitOfWork.Announcements.GetAllAsync(
             query.Title,
             query.IsPublished,
             query.OrganizationUnitId,
             query.FromDate,
             query.ToDate,
             query.IsRead,
-            _currentUser.UserId);
-
-        if (_currentUser.Role == "Admin")
-        {
-            // Admin can see all announcements.
-        }
-        else if (_currentUser.Role == "Manager")
-        {
-            var organizationUnits =
-                await _organizationUnitRepository.GetAllAsync();
-
-            var accessibleUnitIds = new HashSet<int>();
-
-            var myUnits = organizationUnits
-                .Where(unit => unit.ManagerUserId == _currentUser.UserId)
-                .ToList();
-
-            foreach (var unit in myUnits)
-            {
-                accessibleUnitIds.Add(unit.Id);
-
-                var descendants =
-                    await _organizationUnitRepository.GetDescendantsAsync(unit.Id);
-
-                foreach (var descendant in descendants)
-                    accessibleUnitIds.Add(descendant.Id);
-            }
-
-            result = result
-                .Where(announcement =>
-                    accessibleUnitIds.Contains(announcement.OrganizationUnitId))
-                .ToList();
-        }
-        else if (_currentUser.Role == "User")
-        {
-            result = result
-                .Where(announcement => announcement.IsPublished)
-                .ToList();
-        }
-        else
-        {
-            throw new ForbiddenException("Invalid role");
-        }
+            _currentUser.UserId,
+            _currentUser.Role);
 
         return new GetAllAnnouncementsQueryResponse(
             result.Select(announcement => new AnnouncementDto

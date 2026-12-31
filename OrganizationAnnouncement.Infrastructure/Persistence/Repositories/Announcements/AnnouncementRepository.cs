@@ -23,7 +23,8 @@ public class AnnouncementRepository : IAnnouncementRepository
         DateTime? fromDate,
         DateTime? toDate,
         bool? isRead,
-        int userId)
+        int userId,
+        string role)
     {
         DateTime? startDate = fromDate.HasValue
             ? DateTime.SpecifyKind(fromDate.Value.Date, DateTimeKind.Utc)
@@ -44,7 +45,8 @@ public class AnnouncementRepository : IAnnouncementRepository
                 @p_from_date,
                 @p_to_date,
                 @p_is_read,
-                @p_user_id
+                @p_user_id,
+                @p_role
             )
             """,
             new
@@ -55,7 +57,8 @@ public class AnnouncementRepository : IAnnouncementRepository
                 p_from_date = startDate,
                 p_to_date = endDate,
                 p_is_read = isRead,
-                p_user_id = userId
+                p_user_id = userId,
+                p_role = role
             });
 
         return announcements.ToList();
@@ -67,6 +70,29 @@ public class AnnouncementRepository : IAnnouncementRepository
             .QuerySingleOrDefaultAsync<Announcement>(
                 "SELECT * FROM get_announcement_by_id(@id)",
                 new { id });
+    }
+
+    public async Task<Announcement?> GetByIdWithAccessAsync(
+        int id,
+        int userId,
+        string role)
+    {
+        return await _context.Database.GetDbConnection()
+            .QuerySingleOrDefaultAsync<Announcement>(
+                "SELECT * FROM get_announcement_by_id(@id, @user_id, @role)",
+                new
+                {
+                    id,
+                    user_id = userId,
+                    role
+                });
+    }
+
+    public async Task<Announcement?> GetByIdForUpdateAsync(int id)
+    {
+        return await _context.Announcements
+            .AsTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 
     public async Task AddAsync(Announcement announcement)
@@ -82,29 +108,21 @@ public class AnnouncementRepository : IAnnouncementRepository
     }
 
 
-    public async Task<int> CountByIdAcysn(int organizationUnitId)
-    {
-        var connection = _context.Database.GetDbConnection();
-
-        return await connection.ExecuteScalarAsync<int>(
-            "SELECT get_announcement_count_by_unit(@unit_id)",
-            new { unit_id = organizationUnitId }
-        );
-    }
-
-    public async Task<int> CountIsPublished(int organizationUnitId)
+    public async Task<int> CountAsync(
+        int organizationUnitId,
+        bool? isPublished,
+        int userId,
+        string role)
     {
         return await _context.Database.GetDbConnection()
             .ExecuteScalarAsync<int>(
-                "SELECT count_announcements_by_status(@unit_id, @published)",
-                new { unit_id = organizationUnitId, published = true });
-    }
-
-    public async Task<int> CountUnPublished(int organizationUnitId)
-    {
-        return await _context.Database.GetDbConnection()
-            .ExecuteScalarAsync<int>(
-                "SELECT count_announcements_by_status(@unit_id, @published)",
-                new { unit_id = organizationUnitId, published = false });
+                "SELECT count_announcements_by_status(@unit_id, @published, @user_id, @role)",
+                new
+                {
+                    unit_id = organizationUnitId,
+                    published = isPublished,
+                    user_id = userId,
+                    role
+                });
     }
 }

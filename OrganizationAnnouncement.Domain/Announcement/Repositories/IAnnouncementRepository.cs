@@ -11,19 +11,27 @@ public interface IAnnouncementRepository
     DateTime? fromDate,
     DateTime? toDate,
     bool? isRead,
-    int userId);
+    int userId,
+        string role);
 
     Task<AnnouncementEntity?> GetByIdAsync(int id);
+
+    Task<AnnouncementEntity?> GetByIdForUpdateAsync(int id);
+
+    Task<AnnouncementEntity?> GetByIdWithAccessAsync(
+        int id,
+        int userId,
+        string role);
 
     Task AddAsync(AnnouncementEntity announcement);
 
 
     Task DeleteAsync(AnnouncementEntity announcement);
 
-    Task<int> CountByIdAcysn(int organizationUnitId);
-
-    Task<int> CountIsPublished(int organizationUnitId);
-
-    Task<int> CountUnPublished(int organizationUnitId);
+    Task<int> CountAsync(
+        int organizationUnitId,
+        bool? isPublished,
+        int userId,
+        string role);
 
 }

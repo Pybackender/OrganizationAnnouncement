@@ -12,6 +12,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         entity.HasIndex(x => x.Username).IsUnique();
 
+        // OrganizationUnit - Members
+        entity.HasOne(x => x.OrganizationUnit)
+            .WithMany()
+            .HasForeignKey(x => x.OrganizationUnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+
         entity.Navigation(x => x.ManagedUnits)
             .HasField("_managedUnits")
             .UsePropertyAccessMode(PropertyAccessMode.Field);

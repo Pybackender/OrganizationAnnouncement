@@ -5,15 +5,47 @@ CREATE OR REPLACE FUNCTION get_all_announcements(
     p_from_date TIMESTAMPTZ,
     p_to_date TIMESTAMPTZ,
     p_is_read BOOLEAN,
-    p_user_id INTEGER
+    p_user_id INTEGER,
+    p_role TEXT
 )
 RETURNS SETOF "Announcements"
 LANGUAGE sql
 AS $$
+    WITH RECURSIVE accessible_units AS (
+        SELECT ou."Id"
+        FROM "OrganizationUnits" AS ou
+        WHERE ou."ManagerUserId" = p_user_id
+          AND p_role = 'Manager'
+
+        UNION
+
+        SELECT child."Id"
+        FROM "OrganizationUnits" AS child
+        INNER JOIN accessible_units AS parent
+            ON child."ParentId" = parent."Id"
+    )
+
     SELECT a.*
     FROM "Announcements" AS a
     WHERE
-        (p_title IS NULL OR strpos(a."Title", p_title) > 0)
+        (
+            p_role = 'Admin'
+
+            OR (
+                p_role = 'Manager'
+                AND a."OrganizationUnitId" IN (
+                    SELECT "Id" FROM accessible_units
+                )
+            )
+
+            OR (
+                p_role = 'User'
+                AND a."IsPublished" = TRUE
+            )
+        )
+
+        AND (p_title IS NULL
+             OR strpos(a."Title", p_title) > 0)
 
         AND (p_is_published IS NULL
              OR a."IsPublished" = p_is_published)

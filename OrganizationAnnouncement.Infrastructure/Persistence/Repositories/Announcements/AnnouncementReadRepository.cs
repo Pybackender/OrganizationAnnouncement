@@ -29,15 +29,15 @@ public class AnnouncementReadRepository : IAnnouncementReadRepository
     }
 
 
-    public async Task<int> CountUnreadAsync(int userId, List<int> announcementIds)
+    public async Task<int> CountUnreadAsync(int userId, string role)
     {
         return await _context.Database.GetDbConnection()
             .ExecuteScalarAsync<int>(
-                "SELECT count_unread_announcements(@user_id, @announcement_ids)",
+                "SELECT count_unread_announcements(@user_id, @role)",
                 new
                 {
                     user_id = userId,
-                    announcement_ids = announcementIds.ToArray()
+                    role
                 });
     }
 }
