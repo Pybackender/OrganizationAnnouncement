@@ -1,15 +1,8 @@
 using MediatR;
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using OrganizationAnnouncement.Api.Controllers.OrganizationUnits.Requests;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Commands.CreateOrganizationUnit;
 using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetAllOrganizationUnits;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetDescendantsOrganizationUnits;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitsByManagerId;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.CheckOrganizationUnitAccess;
 
 namespace OrganizationAnnouncement.Api.Controllers.OrganizationUnits;
 

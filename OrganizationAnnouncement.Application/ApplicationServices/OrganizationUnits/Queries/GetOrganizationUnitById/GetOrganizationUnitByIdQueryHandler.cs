@@ -2,7 +2,6 @@ using MediatR;
 using OrganizationAnnouncement.Application.Common.Interfaces;
 
 using OrganizationAnnouncement.Application.Common.Exceptions;
-using OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.DTOs;
 
 namespace OrganizationAnnouncement.Application.ApplicationServices.OrganizationUnits.Queries.GetOrganizationUnitById;
 
