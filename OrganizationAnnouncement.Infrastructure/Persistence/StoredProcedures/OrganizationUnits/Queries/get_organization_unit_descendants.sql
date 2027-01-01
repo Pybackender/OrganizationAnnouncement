@@ -1,21 +1,36 @@
-CREATE OR REPLACE FUNCTION get_organization_unit_descendants(p_parent_id INTEGER)
-RETURNS SETOF "OrganizationUnits"
-LANGUAGE sql
-AS $$
-    WITH RECURSIVE descendants AS (
-        SELECT u.*, ARRAY[p_parent_id, u."Id"] AS visited
-        FROM "OrganizationUnits" u
-        WHERE u."ParentId" = p_parent_id
-          AND u."Id" <> p_parent_id
+CREATE OR ALTER FUNCTION dbo.get_organization_unit_descendants
+(
+    @p_parent_id INT
+)
+RETURNS TABLE
+AS
+RETURN
+(
+    WITH descendants AS
+    (
+        SELECT
+            u.Id,
+            CAST('/' + CAST(@p_parent_id AS VARCHAR(11))
+                 + '/' + CAST(u.Id AS VARCHAR(11)) + '/'
+                 AS VARCHAR(MAX)) AS Visited
+        FROM dbo.OrganizationUnits AS u
+        WHERE u.ParentId = @p_parent_id
+          AND u.Id <> @p_parent_id
 
         UNION ALL
 
-        SELECT u.*, d.visited || u."Id"
-        FROM "OrganizationUnits" u
-        JOIN descendants d ON u."ParentId" = d."Id"
-        WHERE NOT (u."Id" = ANY(d.visited))
+        SELECT
+            u.Id,
+            CAST(d.Visited + CAST(u.Id AS VARCHAR(11)) + '/'
+                 AS VARCHAR(MAX))
+        FROM dbo.OrganizationUnits AS u
+        INNER JOIN descendants AS d ON u.ParentId = d.Id
+        WHERE CHARINDEX(
+            '/' + CAST(u.Id AS VARCHAR(11)) + '/',
+            d.Visited
+        ) = 0
     )
     SELECT u.*
-    FROM "OrganizationUnits" u
-    JOIN descendants d ON u."Id" = d."Id";
-$$;
+    FROM dbo.OrganizationUnits AS u
+    INNER JOIN descendants AS d ON u.Id = d.Id
+);

@@ -1,19 +1,24 @@
-CREATE OR REPLACE FUNCTION count_unread_announcements(
-    p_user_id INTEGER,
-    p_role TEXT
+CREATE OR ALTER FUNCTION dbo.count_unread_announcements
+(
+    @p_user_id INT,
+    @p_role NVARCHAR(50)
 )
-RETURNS INTEGER
-LANGUAGE sql
-AS $$
-    SELECT COUNT(*)::INTEGER
-    FROM get_all_announcements(
-        NULL::TEXT,
-        NULL::BOOLEAN,
-        NULL::INTEGER,
-        NULL::TIMESTAMPTZ,
-        NULL::TIMESTAMPTZ,
-        FALSE,
-        p_user_id,
-        p_role
+RETURNS INT
+AS
+BEGIN
+    DECLARE @result INT;
+
+    SELECT @result = COUNT(*)
+    FROM dbo.get_all_announcements(
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        0,
+        @p_user_id,
+        @p_role
     );
-$$;
+
+    RETURN @result;
+END;

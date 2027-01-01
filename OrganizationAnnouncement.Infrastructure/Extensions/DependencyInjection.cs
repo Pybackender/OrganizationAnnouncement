@@ -23,7 +23,7 @@ public static class DependencyInjection
         this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
         services.AddScoped<IAnnouncementRepository, AnnouncementRepository>();
         services.AddScoped<IOrganizationUnitRepository, OrganizationUnitRepository>();

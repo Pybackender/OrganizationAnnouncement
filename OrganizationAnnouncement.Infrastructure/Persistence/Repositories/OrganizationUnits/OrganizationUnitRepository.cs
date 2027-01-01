@@ -20,7 +20,7 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         var connection = _context.Database.GetDbConnection();
 
         var units = await connection.QueryAsync<OrganizationUnit>(
-            "SELECT * FROM get_all_organization_units()");
+            "SELECT * FROM dbo.get_all_organization_units()");
 
         return units.ToList();
     }
@@ -30,7 +30,7 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         var connection = _context.Database.GetDbConnection();
 
         return await connection.QuerySingleOrDefaultAsync<OrganizationUnit>(
-            "SELECT * FROM get_organization_unit_by_id(@p_id)",
+            "SELECT * FROM dbo.get_organization_unit_by_id(@p_id)",
             new { p_id = id });
     }
 
@@ -39,7 +39,7 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         var connection = _context.Database.GetDbConnection();
 
         var units = await connection.QueryAsync<OrganizationUnit>(
-            "SELECT * FROM get_organization_unit_descendants(@p_parent_id)",
+            "SELECT * FROM dbo.get_organization_unit_descendants(@p_parent_id)",
             new { p_parent_id = parentId });
 
         return units.ToList();
@@ -55,7 +55,7 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         var connection = _context.Database.GetDbConnection();
 
         var units = await connection.QueryAsync<OrganizationUnit>(
-            "SELECT * FROM get_organization_units_by_manager(@p_manager_id)",
+            "SELECT * FROM dbo.get_organization_units_by_manager(@p_manager_id)",
             new { p_manager_id = managerUserId });
 
         return units.ToList();
@@ -68,7 +68,7 @@ public class OrganizationUnitRepository : IOrganizationUnitRepository
         var connection = _context.Database.GetDbConnection();
 
         return await connection.ExecuteScalarAsync<bool>(
-            "SELECT is_unit_managed_by_user(@p_unit_id, @p_manager_id)",
+            "SELECT dbo.is_unit_managed_by_user(@p_unit_id, @p_manager_id)",
             new
             {
                 p_unit_id = organizationUnitId,

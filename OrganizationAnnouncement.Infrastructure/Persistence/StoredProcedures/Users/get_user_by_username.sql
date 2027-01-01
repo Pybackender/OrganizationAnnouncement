@@ -1,8 +1,12 @@
-CREATE OR REPLACE FUNCTION get_user_by_username(p_username TEXT)
-RETURNS SETOF "Users"
-LANGUAGE sql
-AS $$
+CREATE OR ALTER FUNCTION dbo.get_user_by_username
+(
+    @p_username NVARCHAR(256)
+)
+RETURNS TABLE
+AS
+RETURN
+(
     SELECT *
-    FROM "Users"
-    WHERE "Username" = p_username;
-$$;
+    FROM dbo.Users
+    WHERE Username = @p_username
+);

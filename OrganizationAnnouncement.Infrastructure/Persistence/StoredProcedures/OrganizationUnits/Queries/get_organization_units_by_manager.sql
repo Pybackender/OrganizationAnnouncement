@@ -1,8 +1,12 @@
-CREATE OR REPLACE FUNCTION get_organization_units_by_manager(p_manager_id INTEGER)
-RETURNS SETOF "OrganizationUnits"
-LANGUAGE sql
-AS $$
+CREATE OR ALTER FUNCTION dbo.get_organization_units_by_manager
+(
+    @p_manager_id INT
+)
+RETURNS TABLE
+AS
+RETURN
+(
     SELECT *
-    FROM "OrganizationUnits"
-    WHERE "ManagerUserId" = p_manager_id;
-$$;
+    FROM dbo.OrganizationUnits
+    WHERE ManagerUserId = @p_manager_id
+);

@@ -1,7 +1,8 @@
-CREATE OR REPLACE FUNCTION get_all_organization_units()
-RETURNS SETOF "OrganizationUnits"
-LANGUAGE sql
-AS $$
+CREATE OR ALTER FUNCTION dbo.get_all_organization_units()
+RETURNS TABLE
+AS
+RETURN
+(
     SELECT *
-    FROM "OrganizationUnits";
-$$;
+    FROM dbo.OrganizationUnits
+);

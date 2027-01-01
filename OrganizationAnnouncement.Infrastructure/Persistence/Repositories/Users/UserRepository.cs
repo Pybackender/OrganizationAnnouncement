@@ -19,7 +19,7 @@ public class UserRepository : IUserRepository
     {
         return await _context.Database.GetDbConnection()
             .QuerySingleOrDefaultAsync<User>(
-                "SELECT * FROM get_user_by_id(@p_id)",
+                "SELECT * FROM dbo.get_user_by_id(@p_id)",
                 new { p_id = id });
     }
 
@@ -44,7 +44,7 @@ public class UserRepository : IUserRepository
     {
         return await _context.Database.GetDbConnection()
             .ExecuteScalarAsync<bool>(
-                "SELECT exists_user_by_username(@p_username)",
+                "SELECT dbo.exists_user_by_username(@p_username)",
                 new { p_username = username });
     }
 
@@ -52,7 +52,7 @@ public class UserRepository : IUserRepository
     {
         return await _context.Database.GetDbConnection()
             .QuerySingleOrDefaultAsync<User>(
-                "SELECT * FROM get_user_by_username(@p_username)",
+                "SELECT * FROM dbo.get_user_by_username(@p_username)",
                 new { p_username = username });
     }
 }

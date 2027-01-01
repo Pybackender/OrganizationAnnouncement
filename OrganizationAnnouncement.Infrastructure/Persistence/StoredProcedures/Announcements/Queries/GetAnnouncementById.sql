@@ -1,21 +1,23 @@
-CREATE OR REPLACE FUNCTION get_announcement_by_id(
-    p_announcement_id INTEGER,
-    p_user_id INTEGER,
-    p_role TEXT
+CREATE OR ALTER FUNCTION dbo.get_announcement_by_id_with_access
+(
+    @p_announcement_id INT,
+    @p_user_id INT,
+    @p_role NVARCHAR(50)
 )
-RETURNS SETOF "Announcements"
-LANGUAGE sql
-AS $$
+RETURNS TABLE
+AS
+RETURN
+(
     SELECT *
-    FROM get_all_announcements(
-        NULL::TEXT,
-        NULL::BOOLEAN,
-        NULL::INTEGER,
-        NULL::TIMESTAMPTZ,
-        NULL::TIMESTAMPTZ,
-        NULL::BOOLEAN,
-        p_user_id,
-        p_role
+    FROM dbo.get_all_announcements(
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        NULL,
+        @p_user_id,
+        @p_role
     )
-    WHERE "Id" = p_announcement_id;
-$$;
+    WHERE Id = @p_announcement_id
+);

@@ -1,5 +1,4 @@
 using Dapper;
-
 using Microsoft.EntityFrameworkCore;
 using OrganizationAnnouncement.Domain.Announcement.Entities;
 using OrganizationAnnouncement.Domain.Announcement.Repositories;
@@ -26,19 +25,16 @@ public class AnnouncementRepository : IAnnouncementRepository
         int userId,
         string role)
     {
-        DateTime? startDate = fromDate.HasValue
-            ? DateTime.SpecifyKind(fromDate.Value.Date, DateTimeKind.Utc)
-            : null;
+        DateTime? startDate = fromDate?.Date;
 
-        DateTime? endDate = toDate.HasValue
-            ? DateTime.SpecifyKind(toDate.Value.Date.AddDays(1), DateTimeKind.Utc)
-            : null;
+        DateTime? endDate = toDate?.Date.AddDays(1);
 
         var connection = _context.Database.GetDbConnection();
 
         var announcements = await connection.QueryAsync<Announcement>(
             """
-            SELECT * FROM get_all_announcements(
+            SELECT *
+            FROM dbo.get_all_announcements(
                 @p_title,
                 @p_is_published,
                 @p_organization_unit_id,
@@ -66,10 +62,9 @@ public class AnnouncementRepository : IAnnouncementRepository
 
     public async Task<Announcement?> GetByIdAsync(int id)
     {
-        return await _context.Database.GetDbConnection()
-            .QuerySingleOrDefaultAsync<Announcement>(
-                "SELECT * FROM get_announcement_by_id(@id)",
-                new { id });
+        return await _context.Announcements
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 
     public async Task<Announcement?> GetByIdWithAccessAsync(
@@ -79,7 +74,14 @@ public class AnnouncementRepository : IAnnouncementRepository
     {
         return await _context.Database.GetDbConnection()
             .QuerySingleOrDefaultAsync<Announcement>(
-                "SELECT * FROM get_announcement_by_id(@id, @user_id, @role)",
+                """
+                SELECT *
+                FROM dbo.get_announcement_by_id_with_access(
+                    @id,
+                    @user_id,
+                    @role
+                )
+                """,
                 new
                 {
                     id,
@@ -100,13 +102,12 @@ public class AnnouncementRepository : IAnnouncementRepository
         await _context.Announcements.AddAsync(announcement);
     }
 
-
     public Task DeleteAsync(Announcement announcement)
     {
         _context.Announcements.Remove(announcement);
+
         return Task.CompletedTask;
     }
-
 
     public async Task<int> CountAsync(
         int organizationUnitId,
@@ -116,7 +117,14 @@ public class AnnouncementRepository : IAnnouncementRepository
     {
         return await _context.Database.GetDbConnection()
             .ExecuteScalarAsync<int>(
-                "SELECT count_announcements_by_status(@unit_id, @published, @user_id, @role)",
+                """
+                SELECT dbo.count_announcements_by_status(
+                    @unit_id,
+                    @published,
+                    @user_id,
+                    @role
+                )
+                """,
                 new
                 {
                     unit_id = organizationUnitId,

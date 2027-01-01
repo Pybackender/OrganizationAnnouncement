@@ -1,14 +1,18 @@
-CREATE OR REPLACE FUNCTION announcement_read_exists(
-    p_user_id INTEGER,
-    p_announcement_id INTEGER
+CREATE OR ALTER FUNCTION dbo.announcement_read_exists
+(
+    @user_id INT,
+    @announcement_id INT
 )
-RETURNS BOOLEAN
-LANGUAGE sql
-AS $$
-    SELECT EXISTS (
-        SELECT 1
-        FROM "AnnouncementReads" AS ar
-        WHERE ar."UserId" = p_user_id
-          AND ar."AnnouncementId" = p_announcement_id
+RETURNS BIT
+AS
+BEGIN
+    RETURN (
+        CASE WHEN EXISTS (
+            SELECT 1
+            FROM dbo.AnnouncementReads AS ar
+            WHERE ar.UserId = @user_id
+              AND ar.AnnouncementId = @announcement_id
+        )
+        THEN 1 ELSE 0 END
     );
-$$;
+END;
